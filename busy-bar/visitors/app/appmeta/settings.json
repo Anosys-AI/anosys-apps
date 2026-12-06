@@ -1,0 +1,115 @@
+{
+  "format_version": 1,
+  "version": 2,
+  "fields": {
+    "api_key": {
+      "type": "string",
+      "label": "Anosys MCP key",
+      "description": "Free account at console.anosys.ai, then My Profile, MCP Keys, New key. Questions: support@anosys.ai",
+      "default": "",
+      "max_length": 128
+    },
+    "pixel_key": {
+      "type": "string",
+      "label": "Pixel key",
+      "description": "Your website pixel key from the Anosys console (Collect, Integration, Impression).",
+      "default": "",
+      "max_length": 200
+    },
+    "create_pixel": {
+      "type": "string",
+      "label": "Create pixel",
+      "description": "Or type a name and the app creates the pixel. Needs a read+write MCP key; without one, create the pixel at https://console.anosys.ai and paste its key above.",
+      "default": "",
+      "max_length": 64
+    },
+    "show_code": {
+      "type": "boolean",
+      "label": "Show tracking code",
+      "description": "Show the tracking code for your website on the back screen.",
+      "default": false
+    },
+    "skin": {
+      "type": "enum",
+      "label": "Skin",
+      "default": "anosys",
+      "options": [
+        {
+          "value": "anosys",
+          "label": "Anosys"
+        },
+        {
+          "value": "aurora",
+          "label": "Aurora"
+        },
+        {
+          "value": "sunset",
+          "label": "Sunset"
+        },
+        {
+          "value": "ocean",
+          "label": "Ocean"
+        },
+        {
+          "value": "amber",
+          "label": "Amber"
+        },
+        {
+          "value": "mono",
+          "label": "Mono"
+        }
+      ]
+    },
+    "layout": {
+      "type": "enum",
+      "label": "Layout",
+      "description": "What gets the big digits: today's total, or the clock. Auto shows the clock while today has under 100 visits.",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "total",
+          "label": "Total first"
+        },
+        {
+          "value": "clock",
+          "label": "Clock first"
+        }
+      ]
+    },
+    "interval_min": {
+      "type": "integer",
+      "label": "Refresh, minutes",
+      "description": "Each refresh reads exactly this many minutes of visits, so the cost stays flat.",
+      "default": 5,
+      "min": 5,
+      "max": 60
+    },
+    "show_bots": {
+      "type": "boolean",
+      "label": "Show bot visits",
+      "default": true
+    },
+    "beep": {
+      "type": "boolean",
+      "label": "Beep when visitors arrive",
+      "default": true
+    },
+    "exclude_ips": {
+      "type": "string",
+      "label": "Exclude IPs",
+      "description": "IP addresses to leave out of every count, comma-separated (e.g. your own while testing).",
+      "default": "",
+      "max_length": 200
+    },
+    "demo": {
+      "type": "boolean",
+      "label": "Demo mode",
+      "description": "Show sample data, to try the app without an Anosys account.",
+      "default": false
+    }
+  }
+}

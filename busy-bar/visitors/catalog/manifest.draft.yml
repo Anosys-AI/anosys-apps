@@ -1,0 +1,55 @@
+# Draft of applications/ai.anosys.visitors/manifest.yml for the BUSY Apps Catalog (busy-app/busy-apps-catalog).
+# Before submitting: make the repo public, build with busy-cli (lock file in this folder), set commit_sha.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/alazaris/anosys-apps.git
+    commit_sha: <40-character commit SHA>  # busy-bar-visitors-v0.3.0
+    subdir: busy-bar/visitors
+
+category: dev-monitoring
+
+short_description: Live visitors to your website from Anosys - humans vs bots, pages and places.
+
+description: |
+  See who's on your website right now. Website Visitors reads your site's traffic from a free Anosys web pixel and
+  shows today's humans and bots, each new visitor's city and the page they opened, the last 100 visits, and a
+  breakdown per domain.
+
+  ## Setup
+  1. Create a free account at [console.anosys.ai](https://console.anosys.ai) and an MCP key under My Profile > MCP Keys.
+  2. Paste the key into the app's settings.
+  3. Paste your website pixel's key, or type a name and the app creates the pixel for you (needs a read+write key).
+  4. Turn on *Show tracking code* to see the tag for your site's head.
+
+  No account yet? Turn on *Demo mode* to try it with sample data.
+
+  Six skins, a big-clock layout for quieter sites, and a short beep when visitors arrive.
+
+  Questions: support@anosys.ai. Privacy: https://anosys.ai/legal.html
+
+controls:
+  start: "Today per domain: its name, then humans and bots with their shares. Press again to go back."
+  encoder: "Turn left to step back through today's last 100 visits, right to come forward."
+  ok: "While browsing visits: show that visit in full (pages, place, network)."
+  back: "One step out. From the live view it closes the app."
+
+changelog: |
+  First release in the catalog: one pixel per bar, setup from the app's settings, skins and layouts, visitor
+  cards with the page opened, today's last 100 visits on the wheel, per-domain totals, and demo mode.
+
+screenshots:
+  - catalog/screenshots/live-total.png
+  - catalog/screenshots/live-clock.png
+  - catalog/screenshots/card.png
+  - catalog/screenshots/browse.png
+  - catalog/screenshots/summary-numbers.png
+  - catalog/screenshots/skin-aurora.png
+  - catalog/screenshots/skin-sunset.png
+  - catalog/screenshots/skin-ocean.png
+  - catalog/screenshots/skin-amber.png
+  - catalog/screenshots/skin-mono.png
+
+back_screenshots:
+  - catalog/screenshots/back-visit.png
+  - catalog/screenshots/back-summary.png
