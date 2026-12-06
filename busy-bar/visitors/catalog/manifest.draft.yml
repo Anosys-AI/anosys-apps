@@ -3,7 +3,7 @@
 sourcecode:
   type: git
   location:
-    origin: https://github.com/alazaris/anosys-apps.git
+    origin: https://github.com/Anosys-AI/anosys-apps.git
     commit_sha: <40-character commit SHA>  # busy-bar-visitors-v0.3.0
     subdir: busy-bar/visitors
 
