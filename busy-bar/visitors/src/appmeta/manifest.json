@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "ai.anosys.visitors",
   "name": "Website Visitors Tracker",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "api_version": "27.15.0",
   "description": "Live visitors to your own website on your BUSY Bar, using free Anosys analytics",
   "author": "Anosys",

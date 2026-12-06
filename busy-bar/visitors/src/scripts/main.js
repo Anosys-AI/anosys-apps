@@ -14,7 +14,7 @@
 // Plain ES2017 on purpose (no ?. or ??): the bar runs JerryScript.
 
 var APP_ID = "ai.anosys.visitors";
-var APP_VERSION = "0.3.1";
+var APP_VERSION = "0.3.2";
 var BAR = "http://localhost/api/";
 var MCP_URL = "https://console.anosys.ai/mcp";
 var SCRIPT_URL = "https://console.anosys.ai/scripts/imp-latest.min.js";
@@ -24,8 +24,8 @@ var ROTATE_MS = 6000;
 var VISITOR_SHOWS = 5;       // visitor cards shown after a refresh before the live view returns
 var HISTORY_MAX = 100;
 var BROWSE_IDLE_MS = 45000;
-var LOADER_TITLE = "anosys website visitor tracker";
-var LOADER_MIN_MS = 7000; // long enough for the title to scroll past once
+var LOADER_TITLE = "website visitor tracker (by anosys)";
+var LOADER_MIN_MS = 8000; // long enough for the title to scroll past once
 var BEEP_SOUND = "shared/sounds/volume_change.snd"; // the bar's short stock click-beep
 
 // ---------- skins ----------
@@ -784,8 +784,8 @@ function drawLoader(front, back) {
   // The app's name scrolls once beside the mark while today's data loads.
   front.push(scrollingText("name", LOADER_TITLE, "#FFFFFFFF", 20, 52));
   back.push(xpm("logo", "back", 4, 6, MONO_BIG, { "#": "#FFFFFF", "+": "#888888", r: "#AAAAAA" }));
-  back.push(text("t1", "back", "Anosys website", { x: 50, y: 12, font: "normal", width: 80 }));
-  back.push(text("t2", "back", "visitor tracker", { x: 50, y: 26, font: "normal", width: 80 }));
+  back.push(text("t1", "back", "Website visitor", { x: 50, y: 12, font: "normal", width: 80 }));
+  back.push(text("t2", "back", "tracker (by Anosys)", { x: 50, y: 26, font: "normal", width: 80 }));
   back.push(text("t3", "back", "loading today...", { x: 50, y: 50, font: "small", width: 80 }));
 }
 

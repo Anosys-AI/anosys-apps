@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- The loader reads "website visitor tracker (by anosys)".
+
 ## 0.3.1
 
 - Clearer descriptions: the app tracks your own website, using Anosys analytics.
