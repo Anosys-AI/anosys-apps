@@ -1,6 +1,6 @@
 # anosys-apps
 
-Small, open-source apps that put your [Anosys](https://anosys.ai) data on hardware you already have: a desk
+Small, open-source apps that put your own data from [Anosys](https://anosys.ai), the analytics and observability platform, on hardware you already have: a desk
 display, a status light, a spare screen. Each app lives in its own folder, runs on its own, and connects to Anosys
 the same way.
 
@@ -8,7 +8,7 @@ the same way.
 
 | App | Runs on | What it does |
 | --- | --- | --- |
-| [Website Visitors Tracker](busy-bar/visitors) | [BUSY Bar](https://busy.app) | Live visitors to your site: humans and bots today, where each visitor came from and which page they opened, the last 100 visits, and a per-domain breakdown. |
+| [Website Visitors Tracker](busy-bar/visitors) | [BUSY Bar](https://busy.app) | Live visitors to your own website (any site with the Anosys tracker): humans and bots today, where each visitor came from and which page they opened, the last 100 visits, and a per-domain breakdown. |
 
 <p align="center">
   <img src="busy-bar/visitors/screenshots/live-total.png" width="540" alt="Website Visitors Tracker on a BUSY Bar: 41 humans, 61 bots, 102 visits today">

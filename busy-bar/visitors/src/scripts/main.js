@@ -14,7 +14,7 @@
 // Plain ES2017 on purpose (no ?. or ??): the bar runs JerryScript.
 
 var APP_ID = "ai.anosys.visitors";
-var APP_VERSION = "0.3.0";
+var APP_VERSION = "0.3.1";
 var BAR = "http://localhost/api/";
 var MCP_URL = "https://console.anosys.ai/mcp";
 var SCRIPT_URL = "https://console.anosys.ai/scripts/imp-latest.min.js";

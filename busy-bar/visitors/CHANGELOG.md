@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Clearer descriptions: the app tracks your own website, using Anosys analytics.
+
 ## 0.3.0
 
 - One pixel per bar, set up from the app's settings: paste a pixel key, or let the app create one through the

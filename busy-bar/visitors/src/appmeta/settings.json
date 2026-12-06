@@ -5,7 +5,7 @@
     "api_key": {
       "type": "string",
       "label": "Anosys MCP key",
-      "description": "Free account at console.anosys.ai, then My Profile, MCP Keys, New key. Questions: support@anosys.ai",
+      "description": "Shows live visitors to YOUR website (any site) using free Anosys analytics. Get a key: console.anosys.ai, My Profile, MCP Keys. Help: support@anosys.ai",
       "default": "",
       "max_length": 128
     },

@@ -1,8 +1,9 @@
 # Website Visitors Tracker for the BUSY Bar
 
-See who's on your website right now, from your desk. The app runs on the [BUSY Bar](https://busy.app) and reads
-your site's traffic from an Anosys web pixel: humans and bots so far today, where each new visitor is and which page
-they opened, the last 100 visits, and a breakdown per domain.
+Watch **your own website's** visitors live on your desk. Any site you run (a blog, a store, docs, a SaaS app)
+works: add one tracking tag from the free [Anosys](https://anosys.ai) analytics platform, and your
+[BUSY Bar](https://busy.app) shows humans and bots so far today, where each new visitor is and which page they
+opened, the last 100 visits, and a breakdown per domain.
 
 <p align="center"><img src="screenshots/live-total.png" width="600" alt="Today: 41 humans, 61 bots, 102 visits; the time on the right"></p>
 

@@ -1,6 +1,6 @@
 {
   "name": "busy-bar-visitors",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Website Visitors Tracker for the BUSY Bar: live visitors to your website from an Anosys web pixel.",
   "license": "MIT",
