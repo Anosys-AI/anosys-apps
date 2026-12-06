@@ -12,7 +12,7 @@ category: dev-monitoring
 short_description: Live visitors to your website from Anosys - humans vs bots, pages and places.
 
 description: |
-  See who's on your website right now. Website Visitors reads your site's traffic from a free Anosys web pixel and
+  See who's on your website right now. Website Visitors Tracker reads your site's traffic from a free Anosys web pixel and
   shows today's humans and bots, each new visitor's city and the page they opened, the last 100 visits, and a
   breakdown per domain.
 

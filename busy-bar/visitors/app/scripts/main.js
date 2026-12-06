@@ -1,4 +1,4 @@
-// Anosys Visitors for the BUSY Bar: live visitors to one website, from an Anosys web pixel.
+// Website Visitors Tracker for the BUSY Bar: live visitors to one website, from an Anosys web pixel.
 //
 // Setup happens in the app's settings (Bar web page > Apps): an Anosys MCP key, then either the pixel key from the
 // Anosys console or a name for a new pixel, which the app creates through the MCP.
@@ -789,14 +789,14 @@ function drawLoader(front, back) {
   back.push(text("t3", "back", "loading today...", { x: 50, y: 50, font: "small", width: 80 }));
 }
 
-// Setup steps when the key or the pixel is missing. The Bar's web page (Apps > Anosys Visitors > settings) is
+// Setup steps when the key or the pixel is missing. The Bar's web page (Apps > Website Visitors Tracker > Settings) is
 // where everything is typed in.
 function drawSetup(front, back) {
   var s = state.setup;
   var lines, title;
   if (s === "key") {
     title = "Set up: see the back screen";
-    lines = ["1 Free account:", "  console.anosys.ai", "2 Profile > MCP Keys > New", "3 Bar web page > Apps >", "  Anosys Visitors > Settings", "4 Paste the key", "", "Help: " + SUPPORT];
+    lines = ["1 Free account:", "  console.anosys.ai", "2 Profile > MCP Keys > New", "3 Bar web page > Apps >", "  Website Visitors Tracker >", "  Settings, paste the key", "", "Help: " + SUPPORT];
   } else if (s === "creating") {
     title = "Creating your pixel...";
     lines = ["Creating a website pixel", "named:", state.settings.createName];

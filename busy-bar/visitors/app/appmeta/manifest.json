@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "id": "ai.anosys.visitors",
-  "name": "Anosys Visitors",
+  "name": "Website Visitors Tracker",
   "version": "0.3.0",
   "api_version": "27.15.0",
   "description": "Live visitors to your website from an Anosys web pixel: humans, bots, pages and places",

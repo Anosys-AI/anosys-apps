@@ -1,4 +1,4 @@
-# Website Visitors for the BUSY Bar
+# Website Visitors Tracker for the BUSY Bar
 
 See who's on your website right now, from your desk. The app runs on the [BUSY Bar](https://busy.app) and reads
 your site's traffic from an Anosys web pixel: humans and bots so far today, where each new visitor is and which page
@@ -11,7 +11,7 @@ It runs on the bar itself. Once it's set up, your computer can be off.
 ## Setup
 
 You need a BUSY Bar on Wi-Fi and a free Anosys account. Everything below is typed into the app's settings on the
-bar's web page (*Apps > Anosys Visitors > Settings*).
+bar's web page (*Apps > Website Visitors Tracker > Settings*).
 
 1. **Anosys MCP key.** Sign up at [console.anosys.ai](https://console.anosys.ai), open *My Profile > MCP Keys* and
    create a key. Paste it into **Anosys MCP key**.
