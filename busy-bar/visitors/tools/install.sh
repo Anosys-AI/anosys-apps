@@ -21,7 +21,7 @@ fi
 api() { curl -sS -f ${AUTH[@]+"${AUTH[@]}"} "$@"; }
 
 pkg=$(tools/pack.sh)
-id=$(python3 -I -c 'import json; print(json.load(open("app/appmeta/manifest.json"))["id"])')
+id=$(python3 -I -c 'import json; print(json.load(open("src/appmeta/manifest.json"))["id"])')
 
 key=$(api -X POST -H 'Content-Type: application/octet-stream' --data-binary @"$pkg" "http://$BAR/api/apps/stage" |
   python3 -I -c 'import json, sys; print(json.load(sys.stdin)["install_key"])')
@@ -41,7 +41,7 @@ if os.path.exists(path):
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.strip().split("=", 1)
             env[k] = v
-schema = json.load(open("app/appmeta/settings.json"))
+schema = json.load(open("src/appmeta/settings.json"))
 values = {k: f["default"] for k, f in schema["fields"].items()}
 values["api_key"] = open(os.path.join(conf, "mcp-key")).read().strip()
 for name, field in (("PIXEL_KEY", "pixel_key"), ("EXCLUDE_IPS", "exclude_ips"), ("SKIN", "skin"), ("LAYOUT", "layout"),

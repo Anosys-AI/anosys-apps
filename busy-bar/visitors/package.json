@@ -1,0 +1,16 @@
+{
+  "name": "busy-bar-visitors",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Website Visitors Tracker for the BUSY Bar: live visitors to your website from an Anosys web pixel.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "busy-cli build",
+    "install-bar": "busy-cli app install",
+    "simulate": "node tools/simulate.mjs 5"
+  },
+  "devDependencies": {
+    "@busy-app/cli": "0.6.0"
+  }
+}

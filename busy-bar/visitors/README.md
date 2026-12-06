@@ -121,11 +121,13 @@ list) and what the back screen shows; the error screen and the setup screens als
 
 ## Development
 
-The app is plain JavaScript with no build step: `app/appmeta` (manifest, settings, icons) and
-`app/scripts/main.js`. The bar runs it on JerryScript, so the code sticks to ES2017 (no `?.` or `??`).
+The app is one plain JavaScript file, `src/scripts/main.js`, plus `src/appmeta` (manifest, settings, icons). It's
+built with BUSY's own CLI (`npm run build`), the same build the catalog runs. The bar runs it on JerryScript, so
+the code sticks to ES2017 (no `?.` or `??`).
 
 ```bash
-tools/install.sh                                # pack, install over the USB cable and launch
+npm install                                     # once: BUSY's CLI
+tools/install.sh                                # build, install over the USB cable and launch
 BAR=192.168.1.50 tools/install.sh               # the same over Wi-Fi
 node tools/simulate.mjs 5                       # run the app in Node against real data, print what it draws
 SIM_KEYS="encoder:-1,ok,start" node tools/simulate.mjs 5   # ...and press buttons

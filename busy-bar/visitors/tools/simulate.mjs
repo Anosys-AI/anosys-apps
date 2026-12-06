@@ -1,4 +1,4 @@
-// Runs app/scripts/main.js in Node against the real Anosys endpoint with a fake bar, and prints what it would draw.
+// Runs src/scripts/main.js in Node against the real Anosys endpoint with a fake bar, and prints what it would draw.
 // The MCP key is read from ~/.config/anosys-apps/busy-bar/mcp-key; the pixel key is the second argument, or
 // PIXEL_KEY in ~/.config/anosys-apps/busy-bar/local.env.
 // usage: node tools/simulate.mjs [minutes] [pixel-key]
@@ -64,7 +64,7 @@ const ctx = vm.createContext({
   localStorage: { getItem: () => null, setItem: () => {} },
   Object, Number, RegExp,
 });
-vm.runInContext(readFileSync(new URL("../app/scripts/main.js", import.meta.url), "utf8"), ctx);
+vm.runInContext(readFileSync(new URL("../src/scripts/main.js", import.meta.url), "utf8"), ctx);
 // SIM_COUNTS="humans,bots": pretend today had this many visits, to check the layout with big numbers.
 if (process.env.SIM_COUNTS) {
   const [h, b] = process.env.SIM_COUNTS.split(",").map(Number);
