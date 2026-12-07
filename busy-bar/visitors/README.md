@@ -38,13 +38,13 @@ the bar is checking Anosys, the colon blinks.
 **New visitors.** When a refresh finds visitors, each one gets a moment on screen: a coloured bar (green for a
 person, orange for a bot), then their city and the page they opened. The bar beeps once, unless you turn that off.
 
-<p align="center"><img src="screenshots/card.png" width="600" alt="A visitor card: a bot from Council Bluffs, scrolling"></p>
+<p align="center"><img src="screenshots/card.png" width="600" alt="A visitor card: a bot from Singapore, scrolling to the page it opened"></p>
 
 **Today's visits.** Turn the wheel left to step back through the last 100 visits, newest first, and right to come
 forward. Press the round button for the full record. The back screen always shows the details.
 
 <p align="center">
-  <img src="screenshots/browse.png" width="600" alt="Browsing: 22:23, Berlin, /blog/launch-week"><br>
+  <img src="screenshots/browse.png" width="600" alt="Browsing today's visits: a visitor from Lisbon on /pricing"><br>
   <img src="screenshots/visit-back.png" width="300" alt="Back screen: time, pages, place, network and domain of the visit">
 </p>
 
@@ -53,7 +53,7 @@ with their share. It goes through every domain and a total, then returns to the 
 
 <p align="center">
   <img src="screenshots/summary-site.png" width="600" alt="example.com"><br>
-  <img src="screenshots/summary-numbers.png" width="600" alt="31 humans (40%), 46 bots (60%)"><br>
+  <img src="screenshots/summary-numbers.png" width="600" alt="31 humans (40%), 47 bots (60%)"><br>
   <img src="screenshots/summary-back.png" width="300" alt="Back screen: humans and bots per domain, with the total">
 </p>
 
@@ -134,6 +134,7 @@ node tools/simulate.mjs 5                       # run the app in Node against re
 SIM_KEYS="encoder:-1,ok,start" node tools/simulate.mjs 5   # ...and press buttons
 SIM_COUNTS="123456,7654321" node tools/simulate.mjs 5      # ...with made-up totals, to check the layout
 python3 tools/screenshot.py 10.0.4.20 . live 10            # save both screens as PNG
+python3 tools/render_device.py 10.0.4.20 live.png          # the front screen drawn in the device, as on the bar's web page
 node tools/mcp.mjs query_readonly '{"sql":"SELECT 1"}'     # call one Anosys MCP tool
 ```
 
