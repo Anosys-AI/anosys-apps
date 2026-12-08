@@ -33,7 +33,7 @@ description: |
   2. Paste the key into the app's settings on your bar's web page.
   3. Paste your site's pixel key from the Anosys console, or type a name and the app creates a pixel for you
      (needs a read+write key).
-  4. Turn on *Show tracking code* and add the tag it shows to your site's `<head>`.
+  4. Turn on *Show tracking code* and add the tag it shows to your site's head section.
 
   No website yet, or just curious? Turn on **Demo mode** to try the app with sample data.
 
