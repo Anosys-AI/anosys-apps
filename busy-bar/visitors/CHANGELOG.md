@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- Works with BUSY Bar firmware 1.6.2: the loading screen shows again (1.6.2 rejects a screen update when two parts of it share a name).
+
 ## 0.3.2
 
 - The loader reads "website visitor tracker (by anosys)".
