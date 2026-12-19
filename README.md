@@ -11,7 +11,7 @@ the same way.
 | [Website Visitors Tracker](busy-bar/visitors) | [BUSY Bar](https://busy.app) | Live visitors to your own website (any site with the Anosys tracker): humans and bots today, where each visitor came from and which page they opened, the last 100 visits, and a per-domain breakdown. |
 
 <p align="center">
-  <img src="busy-bar/visitors/screenshots/live-total.png" width="540" alt="Website Visitors Tracker on a BUSY Bar: 41 humans, 61 bots, 102 visits today">
+  <img src="busy-bar/visitors/screenshots/live-total.png" width="540" alt="Website Visitors Tracker on a BUSY Bar: 244 humans, 212 bots, 456 visits today">
 </p>
 
 More devices are on the way. If you'd like to see Anosys on something specific, open an issue.
@@ -29,11 +29,10 @@ Every app follows the same three steps, so if you've set up one you know how the
 Under the hood the apps call the Anosys MCP endpoint (`https://console.anosys.ai/mcp`) over plain HTTPS. A few
 rules they all stick to:
 
-- **Read-only and bounded.** Queries go through `query_readonly` and ask for a fixed, clock-aligned window
-  (say 10:05 to 10:10) with literal timestamps, so each one scans only those minutes and the server can cache it.
+- **Read-only.** Apps read your data through `query_readonly`, which can't change anything.
 - **Your key stays on your device.** Apps keep it in the device's own settings and send it only to Anosys.
-- **Identified traffic.** Each request carries an `X-Client: <app>/<version>` header, so usage can be counted from
-  Anosys's own logs. No separate analytics, no tracking pixel inside the apps.
+- **Identified traffic.** Each request carries an `X-Client: <app>/<version>` header, so Anosys can
+  tell which apps and versions are in use. No separate analytics, no tracking pixel inside the apps.
 - **Polite on failure.** A refused key is never retried in a loop, and a `429` waits exactly as long as
   `Retry-After` says.
 

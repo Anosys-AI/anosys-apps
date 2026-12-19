@@ -8,8 +8,7 @@
 // Wheel: step back through today's last 100 visits; round button: that visit in full.
 // Horizontal bar: today's humans and bots per root domain the pixel is on.
 //
-// Every N minutes (default 5) the app asks Anosys for exactly one clock-aligned N-minute window. Today's totals and
-// the last 100 visits are read once at start (midnight to now), then moved on by each window.
+// Every N minutes (default 5) the app asks Anosys for the latest visits and adds them to today's totals.
 //
 // Plain ES2017 on purpose (no ?. or ??): the bar runs JerryScript.
 
@@ -292,7 +291,7 @@ async function mcpCall(apiKey, tool, args, what) {
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
         "x-api-key": apiKey,
-        // Lets Anosys count installs and versions from its own logs; nothing else is sent.
+        // The app's name and version; nothing else is sent.
         "X-Client": "busy-bar-visitors/" + APP_VERSION,
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method: "tools/call", params: { name: tool, arguments: args } }),
@@ -311,7 +310,7 @@ async function mcpCall(apiKey, tool, args, what) {
   if (!res.ok) noteError("anosys", endpoint, params, res.status, body.slice(0, 300));
   if (res.status === 401 || res.status === 403) throw httpError("key refused", res.status, 0);
   if (res.status === 429) {
-    // Anosys blocks an IP for a while after repeated 401s; Retry-After says how long.
+    // Too many refused keys: Retry-After says how long to wait.
     var wait = Number(res.headers.get("retry-after")) || 900;
     throw httpError("busy, retry in " + Math.ceil(wait / 60) + " min", 429, wait * 1000);
   }
@@ -349,9 +348,7 @@ async function mcpCall(apiKey, tool, args, what) {
   return data;
 }
 
-// The bar's HTTP client gives up on a quiet connection ("Inactivity timeout") after a few seconds, and an uncached
-// query can take 4 s or more. The server still finishes and caches the result for 10 minutes, so an identical retry
-// usually comes back at once.
+// The bar's HTTP client gives up on a quiet connection ("Inactivity timeout") after a few seconds, so try again.
 async function mcpCallRetry(apiKey, tool, args, what, attempts) {
   var last;
   for (var attempt = 0; attempt < (attempts || 2); attempt++) {
@@ -359,7 +356,7 @@ async function mcpCallRetry(apiKey, tool, args, what, attempts) {
       return await mcpCall(apiKey, tool, args, what);
     } catch (e) {
       last = e;
-      // Never repeat a refused key (each refusal counts toward an IP block), a rate limit, or a tool error.
+      // Never repeat a refused key, a rate limit or a tool error.
       if (e && ((e.status && e.status !== 408 && e.status < 500) || e.code)) throw e;
       log("query attempt " + (attempt + 1), e);
       await sleep(4000 + attempt * 2000);
@@ -630,8 +627,7 @@ async function catchUpDay(w) {
   if (day.countedTo < w.start) {
     var from = day.countedTo;
     var label = hhmm(from) + "-" + hhmm(w.start);
-    // A whole day can take Anosys longer than the bar waits for a reply; the answer is cached when it's done, so
-    // a few patient retries get it.
+    // A whole day can take longer than the bar waits for a reply, so try a few times.
     var totals = await mcpCallRetry(s.apiKey, "query_readonly", { sql: totalsSql(from, w.start, span), maxRows: 50 },
       "today's totals " + label, 5);
     var visits = await mcpCallRetry(s.apiKey, "query_readonly",

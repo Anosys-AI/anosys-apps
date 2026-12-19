@@ -40,7 +40,7 @@
 
 ## 0.2.0
 
-- Daily totals read once at start, then updated from each window.
+- Daily totals.
 - Summary per site, history of the last visits.
 
 ## 0.1.0

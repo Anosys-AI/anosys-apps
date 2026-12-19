@@ -125,7 +125,7 @@ which endpoint it called, with what, the HTTP status and the reply. A few you mi
 
 | Message | What it means |
 | --- | --- |
-| `no response: Inactivity timeout` | Anosys took longer than the bar waits. The app retries; the answer is cached by then. |
+| `no response: Inactivity timeout` | The reply took longer than the bar waits. The app tries again by itself. |
 | `Anosys busy, retry m:ss` | Anosys has paused your network after too many rejected keys. The countdown is real; the app waits it out. |
 | `key refused` | The MCP key was revoked, mistyped or expired. Paste a fresh one. |
 | `key is read-only` | *Create pixel* needs a read+write key. Create the pixel in the console instead. |
@@ -158,8 +158,7 @@ for Wi-Fi) and `local.env` (`PIXEL_KEY`, `EXCLUDE_IPS`, `SKIN`, `LAYOUT`, `DEMO`
 
 A few things about the bar that took a while to learn:
 
-- The bar's HTTP client gives up after a few seconds of silence. Uncached Anosys queries can take longer, so the
-  app retries; Anosys caches the finished result for ten minutes, so the retry is fast.
+- The bar's HTTP client gives up after a few seconds of silence, so the app retries.
 - Drawing the same elements again restarts any scrolling text. The app only sends what changed.
 - The bar shows its own "Loading..." whenever an app has nothing on a display. Between screens, delete elements by
   id and keep a background up.
