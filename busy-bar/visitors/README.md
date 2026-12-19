@@ -113,10 +113,8 @@ share. It goes through every domain and a total, then returns to the live view.
 - **Human or bot.** A visit is a bot if the browser reports automation, the user agent says it's a crawler or a
   script, the address belongs to a hosting provider, or it never ran JavaScript (it only hit the image pixel).
   Everything else is a human. It's a heuristic, and a good one, not a guarantee.
-- **What's queried.** Each refresh asks Anosys for exactly one clock-aligned window, such as 10:05 to 10:10. When
-  the app starts it reads today from midnight in one go, then adds each window as it closes, so the day's totals
-  cost almost nothing to keep up to date. One more query, after the first refresh, reads yesterday and today by hour
-  for the chart and the comparison.
+- **When it updates.** The app checks for new visits every few minutes (you choose how often) and adds them to
+  today's totals, which start at midnight.
 - **Domains** are the root domain of the page each hit came from, so `docs.example.com` and `example.com` count
   together.
 
