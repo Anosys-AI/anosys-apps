@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- Today by hour: press the horizontal bar for a chart of today's visits, humans over bots, with an arrow that climbs
+  when you're ahead of yesterday at this time and falls when you're behind.
+- The live screen has a small arrow for the same comparison. The back screen shows it as a percentage.
+- A short celebration when today passes 100, 500, 1k visits and so on, or beats your best day.
+- Country flags on visitor cards.
+- New look: every skin has soft gradients. New skins: Forest (the new default), Neon, Lava, Candy, Ice and Galaxy,
+  plus Classic (the original flat colours) and Auto, which changes with the time of day. The skin you chose stays.
+- No more "Loading..." between screens, and the live screen no longer draws over the loading screen at start-up.
+- The loading text scrolls out from behind the logo.
+
 ## 0.3.3
 
 - Works with BUSY Bar firmware 1.6.2: the loading screen shows again (1.6.2 rejects a screen update when two parts of it share a name).

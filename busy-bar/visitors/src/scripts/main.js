@@ -14,7 +14,7 @@
 // Plain ES2017 on purpose (no ?. or ??): the bar runs JerryScript.
 
 var APP_ID = "ai.anosys.visitors";
-var APP_VERSION = "0.3.3";
+var APP_VERSION = "0.4.0";
 var BAR = "http://localhost/api/";
 var MCP_URL = "https://console.anosys.ai/mcp";
 var SCRIPT_URL = "https://console.anosys.ai/scripts/imp-latest.min.js";
@@ -24,24 +24,54 @@ var ROTATE_MS = 6000;
 var VISITOR_SHOWS = 5;       // visitor cards shown after a refresh before the live view returns
 var HISTORY_MAX = 100;
 var BROWSE_IDLE_MS = 45000;
-var LOADER_TITLE = "website visitor tracker (by anosys)";
+var LOADER_TITLE = "website visitor tracker by anosys.ai";
 var LOADER_MIN_MS = 8000; // long enough for the title to scroll past once
+var PARTY_SOUND = "shared/sounds/calendar_event_starts.snd";
 var BEEP_SOUND = "shared/sounds/volume_change.snd"; // the bar's short stock click-beep
 
 // ---------- skins ----------
 
 // Colours tuned for an LED matrix: saturated, never darker than mid-grey (dark tones vanish on LEDs).
+var DEFAULT_SKIN = "forest"; // also the default in appmeta/settings.json
 var SKINS = {
-  anosys: { human: "#34E39A", bot: "#FF8A3D", total: "#FFFFFF", time: "#A9B8CC", accent: "#FF3B47", text: "#FFFFFF", dim: "#8A9BB0" },
-  aurora: { human: "#5EF2C6", bot: "#C792EA", total: "#82AAFF", time: "#82AAFF", accent: "#5EF2C6", text: "#E6EDF3", dim: "#7F8C98" },
-  sunset: { human: "#FFD166", bot: "#EF476F", total: "#FFFFFF", time: "#F78C6B", accent: "#EF476F", text: "#FFF4E6", dim: "#B08968" },
-  ocean: { human: "#4CC9F0", bot: "#F72585", total: "#FFFFFF", time: "#4895EF", accent: "#4CC9F0", text: "#EAF4FF", dim: "#7A8FB0" },
-  amber: { human: "#FFB000", bot: "#FF6A00", total: "#FFD27A", time: "#CC8C00", accent: "#FFB000", text: "#FFD27A", dim: "#A87400" },
-  mono: { human: "#FFFFFF", bot: "#9AA5B1", total: "#FFFFFF", time: "#9AA5B1", accent: "#FFFFFF", text: "#FFFFFF", dim: "#7B8794" },
+  anosys: { human: "#34E39A", bot: "#FF8A3D", total: "#FFFFFF", time: "#A9B8CC", accent: "#FF3B47", text: "#FFFFFF", dim: "#8A9BB0",
+    totalGrad: ["#FFFFFF", "#8FB4FF"], panel: ["#22306B", "#060A18"] },
+  // The first release's look: plain colours on black, no shading.
+  classic: { human: "#34E39A", bot: "#FF8A3D", total: "#FFFFFF", time: "#A9B8CC", accent: "#FF3B47", text: "#FFFFFF", dim: "#8A9BB0",
+    totalGrad: ["#FFFFFF", "#FFFFFF"], panel: ["#1C2230", "#000000"], flat: true },
+  aurora: { human: "#5EF2C6", bot: "#C792EA", total: "#82AAFF", time: "#82AAFF", accent: "#5EF2C6", text: "#E6EDF3", dim: "#7F8C98",
+    totalGrad: ["#C9D8FF", "#7C6BFF"], panel: ["#1B3A5C", "#140B2E"] },
+  sunset: { human: "#FFD166", bot: "#EF476F", total: "#FFFFFF", time: "#F78C6B", accent: "#EF476F", text: "#FFF4E6", dim: "#B08968",
+    totalGrad: ["#FFFFFF", "#FFB066"], panel: ["#5A1E4A", "#1E0A06"] },
+  ocean: { human: "#4CC9F0", bot: "#F72585", total: "#FFFFFF", time: "#4895EF", accent: "#4CC9F0", text: "#EAF4FF", dim: "#7A8FB0",
+    totalGrad: ["#FFFFFF", "#4CC9F0"], panel: ["#0B3C66", "#050A20"] },
+  amber: { human: "#FFB000", bot: "#FF6A00", total: "#FFD27A", time: "#CC8C00", accent: "#FFB000", text: "#FFD27A", dim: "#A87400",
+    totalGrad: ["#FFE9B8", "#FF9A00"], panel: ["#402600", "#0C0600"] },
+  mono: { human: "#FFFFFF", bot: "#9AA5B1", total: "#FFFFFF", time: "#9AA5B1", accent: "#FFFFFF", text: "#FFFFFF", dim: "#7B8794",
+    totalGrad: ["#FFFFFF", "#8A949E"], panel: ["#2C3036", "#08090A"] },
+  neon: { human: "#39FF14", bot: "#FF2BD6", total: "#FFFFFF", time: "#00E5FF", accent: "#FF2BD6", text: "#FFFFFF", dim: "#8C7BB5",
+    totalGrad: ["#B8FFFF", "#00B7FF"], panel: ["#3A0B5E", "#0A0418"] },
+  lava: { human: "#FFD23F", bot: "#FF3D1F", total: "#FFF1C9", time: "#FF8C42", accent: "#FF3D1F", text: "#FFF1E0", dim: "#B5764E",
+    totalGrad: ["#FFF3B0", "#FF5A1F"], panel: ["#5C1206", "#120202"] },
+  forest: { human: "#A3E635", bot: "#FBBF24", total: "#F7FEE7", time: "#6EE7B7", accent: "#A3E635", text: "#F7FEE7", dim: "#7FA38A",
+    totalGrad: ["#F7FFE0", "#5BD66B"], panel: ["#0E4A2E", "#03120B"] },
+  candy: { human: "#7CF5FF", bot: "#FF7AC6", total: "#FFFFFF", time: "#FFC1E3", accent: "#FF7AC6", text: "#FFF0F8", dim: "#B58AA8",
+    totalGrad: ["#FFFFFF", "#FF8AD1"], panel: ["#5E1A52", "#170A2A"] },
+  ice: { human: "#8BE9FF", bot: "#B4A5FF", total: "#FFFFFF", time: "#BFE3FF", accent: "#8BE9FF", text: "#F2FBFF", dim: "#8BA6B8",
+    totalGrad: ["#FFFFFF", "#9BE4FF"], panel: ["#24566E", "#06141E"] },
+  galaxy: { human: "#FFD86B", bot: "#9D7BFF", total: "#FFFFFF", time: "#C9B6FF", accent: "#FF6BD6", text: "#F6F0FF", dim: "#8E82B5",
+    totalGrad: ["#FFE3F7", "#A86BFF"], panel: ["#2A1466", "#05031A"] },
 };
 var ERROR_COLOR = "#FF4D4D";
 
-function skin() { return SKINS[(state.settings && state.settings.skin) || "anosys"] || SKINS.anosys; }
+// "auto" follows the clock: a cool morning, a clear day, a warm evening, a dark night.
+function skinName() {
+  var s = (state.settings && state.settings.skin) || state.bootSkin || DEFAULT_SKIN;
+  if (s !== "auto") return s;
+  var h = new Date().getHours();
+  return h < 5 ? "galaxy" : h < 11 ? "ice" : h < 17 ? "ocean" : h < 21 ? "sunset" : "galaxy";
+}
+function skin() { return SKINS[skinName()] || SKINS[DEFAULT_SKIN]; }
 function col(name) { return skin()[name] + "FF"; } // #RRGGBBAA for text
 
 var state = {
@@ -61,8 +91,9 @@ var state = {
   busy: false,       // a query is running (the accent mark blinks)
   mode: "live",      // live | browse | visit | stats
   browse: null,      // { i, until }: position in today's history (0 = newest)
-  stats: null,       // { at }
-  day: null,         // { start, countedTo, n, H, B, domains: {root: {H, B}}, history: [...], ready }
+  stats: null,       // { at, chart }: chart first, then each domain
+  party: null,       // { title, line, f }: a milestone being celebrated
+  day: null,         // { hours, yest: 24 x {H, B} each, null until read, start, countedTo, n, H, B, domains: {root: {H, B}}, history: [...], ready }
 };
 
 function sleep(ms) {
@@ -134,7 +165,7 @@ async function loadSettings() {
     pixelKey: typeof v.pixel_key === "string" ? v.pixel_key : "",
     createName: cleanPixelName(v.create_pixel),
     showCode: v.show_code === true,
-    skin: typeof v.skin === "string" ? v.skin : "anosys",
+    skin: typeof v.skin === "string" ? v.skin : DEFAULT_SKIN,
     layout: typeof v.layout === "string" ? v.layout : "auto",
     minutes: typeof v.interval_min === "number" ? Math.max(5, Math.min(60, v.interval_min)) : 5,
     showBots: v.show_bots !== false,
@@ -441,6 +472,13 @@ function totalsSql(startMs, endMs, spanMs) {
     "GROUP BY visitor, " + bucket(spanMs) + ") GROUP BY domain, kind";
 }
 
+// Visits per local hour since yesterday's midnight, counted the same way; at most 2 rows an hour.
+function hoursSql(startMs, endMs, spanMs) {
+  return "SELECT hr, kind, COUNT(*) AS n FROM (SELECT CAST(FLOOR((MIN(UNIX_SECONDS(timestamp)) - " + Math.round(startMs / 1000) +
+    ") / 3600) AS INT64) AS hr, IF(COUNTIF(src = 'j') = 0, 'B', MIN(kind)) AS kind FROM (" + hitsSql(startMs, endMs) + ") " +
+    "GROUP BY visitor, " + bucket(spanMs) + ") GROUP BY hr, kind ORDER BY hr LIMIT 100";
+}
+
 function parseVisits(rows) {
   return (rows || []).map(function (r) {
     var all = String(r.pages || "").split("~").map(function (x) {
@@ -463,8 +501,7 @@ function localMidnight(ms) {
   return d.getTime();
 }
 
-function addTotals(rows) {
-  var day = state.day;
+function addTotals(day, rows) {
   rows.forEach(function (r) {
     var dom = r.domain || "unknown";
     var k = r.kind === "B" ? "B" : "H";
@@ -476,8 +513,104 @@ function addTotals(rows) {
   });
 }
 
-function addHistory(newestFirst) {
-  state.day.history = newestFirst.concat(state.day.history).slice(0, HISTORY_MAX);
+function addHistory(day, newestFirst) {
+  day.history = newestFirst.concat(day.history).slice(0, HISTORY_MAX);
+}
+
+function blankHours() {
+  var out = [];
+  for (var i = 0; i < 24; i++) out.push({ H: 0, B: 0 });
+  return out;
+}
+function sumHours(hours) {
+  return hours.reduce(function (t, h) { return { H: t.H + h.H, B: t.B + h.B }; }, { H: 0, B: 0 });
+}
+
+// A fresh day. At midnight the day that just ended becomes "yesterday", so nothing has to be read again.
+function newDay(dayStart) {
+  var old = state.day;
+  var day = { start: dayStart, countedTo: dayStart, n: 0, H: 0, B: 0, domains: {}, history: [], ready: false, hours: null, yest: null };
+  if (old && old.ready && !old.stale && old.hours && old.countedTo === dayStart) {
+    day.yest = old.hours;
+    day.hours = blankHours();
+    noteBest(old.n);
+  }
+  return day;
+}
+
+async function loadHours() {
+  var day = state.day;
+  var from = localMidnight(day.start - 3600000);
+  var data = await mcpCallRetry(state.settings.apiKey, "query_readonly",
+    { sql: hoursSql(from, day.countedTo, state.settings.minutes * 60000), maxRows: 100 }, "visits by hour", 3);
+  var hours = blankHours(), yest = blankHours();
+  ((data && data.rows) || []).forEach(function (r) {
+    var ms = from + Number(r.hr) * 3600000;
+    (ms >= day.start ? hours : yest)[new Date(ms).getHours()][r.kind === "B" ? "B" : "H"] += Number(r.n) || 0;
+  });
+  day.hours = hours;
+  day.yest = yest;
+  var y = sumHours(yest);
+  noteBest(y.H + y.B);
+}
+
+// Today against yesterday up to the same time of day (within the current hour, yesterday is taken as evenly spread).
+// null when yesterday had no visits by now, or isn't known.
+function vsYesterday() {
+  var day = state.day;
+  if (!day || !day.yest) return null;
+  var at = Math.min(24, (day.countedTo - day.start) / 3600000);
+  var was = { H: 0, B: 0 };
+  for (var i = 0; i < 24 && i < at; i++) {
+    var part = Math.min(1, at - i);
+    was.H += day.yest[i].H * part;
+    was.B += day.yest[i].B * part;
+  }
+  var n = was.H + was.B;
+  if (n < 1) return null;
+  return { H: Math.round(was.H), B: Math.round(was.B), change: Math.round((100 * (day.n - n)) / n) };
+}
+function signedPct(v) { return (v > 0 ? "+" : "") + Math.min(999, v) + "%"; }
+
+// The most visits in one finished day, remembered on the bar for the pixel it belongs to.
+function bestDay() {
+  try {
+    var b = JSON.parse(localStorage.getItem("best_day") || "null");
+    return b && state.pixel && b.key === state.pixel.key ? Number(b.n) || 0 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+function noteBest(n) {
+  if (state.settings.demo || !state.pixel || n <= bestDay()) return;
+  try { localStorage.setItem("best_day", JSON.stringify({ key: state.pixel.key, n: n })); } catch (e) { log("localStorage", e); }
+}
+
+// Celebrate 100, 500, 1k, 5k, 10k ... visits in a day, and passing the best day so far (once there is a real one).
+function checkMilestone(before, after) {
+  if (state.mode !== "live") return;
+  var best = bestDay();
+  if (best >= 20 && before <= best && after > best) {
+    state.party = { title: shortCount(after), line: "BEST DAY!", f: 0 };
+    return;
+  }
+  var hit = 0;
+  for (var m = 100; m <= after; m *= 10) {
+    if (before < m) hit = m;
+    if (before < m * 5 && m * 5 <= after) hit = m * 5;
+  }
+  if (hit) state.party = { title: shortCount(hit), line: shortCount(hit) + " visits!", f: 0 };
+}
+
+// Adds the window that just closed to today.
+function countWindow(rows, w) {
+  var day = state.day;
+  var before = day.n;
+  addTotals(day, rows);
+  addHistory(day, rows);
+  if (day.hours) rows.forEach(function (r) { day.hours[new Date(w.start).getHours()][r.kind === "B" ? "B" : "H"]++; });
+  day.countedTo = w.end;
+  checkMilestone(before, day.n);
 }
 
 function windowFor() {
@@ -492,11 +625,10 @@ async function catchUpDay(w) {
   var s = state.settings;
   var span = s.minutes * 60000;
   var dayStart = localMidnight(w.start);
-  if (!state.day || state.day.start !== dayStart) {
-    state.day = { start: dayStart, countedTo: dayStart, n: 0, H: 0, B: 0, domains: {}, history: [], ready: false };
-  }
-  if (state.day.countedTo < w.start) {
-    var from = state.day.countedTo;
+  // A new day is put together aside and swapped in when it's complete, so the screen keeps the last numbers meanwhile.
+  var day = state.day && state.day.start === dayStart && !state.day.stale ? state.day : newDay(dayStart);
+  if (day.countedTo < w.start) {
+    var from = day.countedTo;
     var label = hhmm(from) + "-" + hhmm(w.start);
     // A whole day can take Anosys longer than the bar waits for a reply; the answer is cached when it's done, so
     // a few patient retries get it.
@@ -504,11 +636,13 @@ async function catchUpDay(w) {
       "today's totals " + label, 5);
     var visits = await mcpCallRetry(s.apiKey, "query_readonly",
       { sql: visitsSql(from, w.start, span, HISTORY_MAX), maxRows: HISTORY_MAX }, "today's visits " + label, 5);
-    addTotals((totals && totals.rows) || []);
-    addHistory(parseVisits(visits && visits.rows));
-    state.day.countedTo = w.start;
+    day.hours = null; // read again, with the missed windows in it
+    addTotals(day, (totals && totals.rows) || []);
+    addHistory(day, parseVisits(visits && visits.rows));
+    day.countedTo = w.start;
   }
-  state.day.ready = true;
+  day.ready = true;
+  state.day = day;
 }
 
 // ---------- demo mode ----------
@@ -526,13 +660,30 @@ var DEMO_VISITS = [
   { city: "Council Bluffs", country: "United States", isp: "Google LLC", kind: "B", path: "/robots.txt", domain: "example.dev" },
 ];
 
+// Visits in the demo window starting at t: quiet at night, busiest in the afternoon.
+function demoCount(t, i) {
+  var h = new Date(t).getHours();
+  return 1 + (i % 2) + Math.round(3 * Math.max(0, Math.sin(((h - 6) / 18) * Math.PI)));
+}
+// Counts by domain, kind and hour without building every visit.
+function demoTally(fromMs, toMs, span, hours, totals) {
+  for (var t = fromMs; t < toMs; t += span) {
+    var i = Math.floor(t / span), n = demoCount(t, i);
+    for (var k = 0; k < n; k++) {
+      var v = DEMO_VISITS[(i * 3 + k) % DEMO_VISITS.length];
+      hours[new Date(t).getHours()][v.kind]++;
+      if (totals) totals.push({ domain: v.domain, kind: v.kind });
+    }
+  }
+}
+
 function demoVisits(fromMs, toMs, span) {
   var out = [];
   for (var t = toMs - span; t >= fromMs && out.length < HISTORY_MAX; t -= span) {
     // Two or three visits a window, picked from the samples by the window's own number, so each window always
     // shows the same visits.
     var i = Math.floor(t / span);
-    for (var k = 0; k < 2 + (i % 2); k++) {
+    for (var k = 0, n = demoCount(t, i); k < n; k++) {
       var v = DEMO_VISITS[(i * 3 + k) % DEMO_VISITS.length];
       out.push({ ms: t + span - (k + 1) * 61000, domain: v.domain, city: v.city, country: v.country, isp: v.isp,
         kind: v.kind, paths: [v.path], path: v.path });
@@ -546,21 +697,27 @@ async function refreshDemo() {
   var span = s.minutes * 60000;
   var w = windowFor();
   var dayStart = localMidnight(w.start);
-  if (!state.day || state.day.start !== dayStart) {
-    state.day = { start: dayStart, countedTo: dayStart, n: 0, H: 0, B: 0, domains: {}, history: [], ready: false };
+  var day = state.day && state.day.start === dayStart && !state.day.stale ? state.day : newDay(dayStart);
+  if (day.countedTo < w.start) {
+    var past = demoVisits(day.countedTo, w.start, span);
+    var tally = [];
+    day.hours = blankHours();
+    day.yest = blankHours();
+    demoTally(localMidnight(dayStart - 3600000), dayStart, span, day.yest);
+    // A somewhat quieter yesterday, so the comparison has something to show.
+    day.yest.forEach(function (h) { h.H = Math.floor(h.H * 0.8); h.B = Math.floor(h.B * 0.8); });
+    demoTally(dayStart, w.start, span, day.hours, tally);
+    day.n = day.H = day.B = 0;
+    day.domains = {};
+    addTotals(day, tally);
+    addHistory(day, past.slice(0, HISTORY_MAX));
+    day.countedTo = w.start;
   }
-  if (state.day.countedTo < w.start) {
-    var past = demoVisits(state.day.countedTo, w.start, span);
-    addTotals(past);
-    addHistory(past.slice(0, HISTORY_MAX));
-    state.day.countedTo = w.start;
-  }
-  state.day.ready = true;
+  day.ready = true;
+  state.day = day;
   var now = demoVisits(w.start, w.end, span);
   if (state.day.countedTo === w.start) {
-    addTotals(now);
-    addHistory(now);
-    state.day.countedTo = w.end;
+    countWindow(now, w);
   }
   state.visitors = now.filter(function (r) { return s.showBots || r.kind !== "B"; });
   state.index = 0;
@@ -579,9 +736,7 @@ async function refresh() {
     { sql: visitsSql(w.start, w.end, s.minutes * 60000, 40), maxRows: 40 }, "window " + hhmm(w.start) + "-" + hhmm(w.end));
   var all = parseVisits(data && data.rows);
   if (state.day.countedTo === w.start) {
-    addTotals(all);
-    addHistory(all);
-    state.day.countedTo = w.end;
+    countWindow(all, w);
     if (state.browse) state.browse.i += all.length; // keep the same visit on screen while browsing
   }
   if (all.length && state.pixel) state.pixel.fresh = false;
@@ -593,13 +748,39 @@ async function refresh() {
   state.blockedUntil = 0;
   state.lastError = null;
   if (s.beep && state.visitors.length) {
-    bar("POST", "audio/play", { application_name: APP_ID, stock_path: BEEP_SOUND }).catch(function (e) { log("beep", e); });
+    bar("POST", "audio/play", { application_name: APP_ID, stock_path: state.party ? PARTY_SOUND : BEEP_SOUND }).catch(function (e) { log("beep", e); });
   }
 }
 
 // ---------- drawing: shapes ----------
 
+// A colour may also be a [top, bottom] pair: that key is then shaded row by row from one to the other.
+var SHADE_KEYS = "ABCDEFGHIJKLMNOPQSTUVWXYZabcdefghijklmnopqstuvwxyz";
+function shadeRows(rows, colors) {
+  var flat = {}, used = 0, last = Math.max(1, rows.length - 1);
+  var maps = rows.map(function () { return {}; });
+  Object.keys(colors).forEach(function (k) {
+    var c = colors[k];
+    if (typeof c === "string") { flat[k] = c; return; }
+    for (var r = 0; r < rows.length; r++) {
+      if (rows[r].indexOf(k) < 0) continue;
+      var key = SHADE_KEYS.charAt(used++);
+      flat[key] = mix(c[0], c[1], r / last);
+      maps[r][k] = key;
+    }
+  });
+  return {
+    colors: flat,
+    rows: rows.map(function (row, r) {
+      return row.split("").map(function (ch) { return maps[r][ch] || ch; }).join("");
+    }),
+  };
+}
+
 function xpm(id, display, x, y, rows, colors) {
+  var shaded = shadeRows(rows, colors);
+  rows = shaded.rows;
+  colors = shaded.colors;
   var keys = Object.keys(colors);
   var head = "! XPM2\n" + rows[0].length + " " + rows.length + " " + (keys.length + 1) + " 1\n. c none\n";
   for (var i = 0; i < keys.length; i++) head += keys[i] + " c " + colors[keys[i]] + "\n";
@@ -607,6 +788,29 @@ function xpm(id, display, x, y, rows, colors) {
 }
 
 function hex6(c) { return c.slice(0, 7); }
+
+// a at t = 0, b at t = 1.
+function mix(a, b, t) {
+  var out = "#";
+  for (var i = 1; i < 7; i += 2) {
+    var v = Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t);
+    out += (v < 16 ? "0" : "") + v.toString(16);
+  }
+  return out;
+}
+// Lit from above: a light tint of the colour at the top, a deeper shade at the bottom.
+function lit(c) { return skin().flat ? [hex6(c), hex6(c)] : [mix(hex6(c), "#FFFFFF", 0.55), dim(hex6(c), 0.8)]; }
+function litAccent() { var c = hex6(skin().accent); return skin().flat ? [c, c] : [mix(c, "#FFFFFF", 0.2), dim(c, 0.75)]; } // keeps the brand red red
+// Scrolling text can only be one colour, so on the panel it gets a lighter tint to stand out.
+function onPanel(c) { return skin().flat ? c : mix(hex6(c), "#FFFFFF", 0.35) + "FF"; }
+
+// The front screen's background: a dark glow, brighter at the top. Pushed first, so everything else is drawn over it.
+function panel(colors) {
+  if (skin().flat) colors = ["#000000", "#000000"];
+  return { id: "bg", type: "rectangle", display: "front", x: 0, y: 0, width: 72, height: 16, radius: 2,
+    fill: "gradient_v", fill_colors: [colors[0] + "FF", colors[1] + "FF"], border_width: 0 };
+}
+function kindPanel(v) { var c = hex6(kindColor(v)); return panel([dim(c, 0.34), dim(c, 0.05)]); }
 
 // Anosys monogram, 16x13: the outer A and the red triangle inside.
 var MONO_SMALL = [
@@ -710,7 +914,8 @@ function bigRows(str) {
 function bigText(id, str, color, x, y, align) {
   var b = bigRows(str);
   var left = align === "center" ? x - Math.floor(b.width / 2) : align === "right" ? x - b.width : x;
-  return xpm(id, "front", left, y, b.rows, { "#": hex6(color), "+": dim(hex6(color), 0.45) });
+  var g = Array.isArray(color) ? color : lit(color);
+  return xpm(id, "front", left, y, b.rows, { "#": g, "+": [dim(g[0], 0.45), dim(g[1], 0.45)] });
 }
 
 // Measured on the bar: "large" is about 6.4 px per character and fits the 16 px front in one line.
@@ -751,10 +956,112 @@ function wrap(str, width) {
   return out;
 }
 
+// ---------- drawing: flags ----------
+
+// 12x9 flags. One letter a colour (dark ones lifted so the LEDs show them), then a short recipe:
+//   h:RWB stripes across    v:BWR stripes down    r:/c: one letter per row / column    t:BWR triangle B over stripes WR
+//   x:BY cross Y on B (x:RWB with an inner cross)    o:WR disc    s:RY star    +Y after it: a small emblem
+// or the nine rows themselves. A country that isn't here just has no flag.
+var FLAG_COLORS = { R: "#FF2A2A", W: "#FFFFFF", B: "#2F6BFF", N: "#2444C8", G: "#14A84B", Y: "#FFD21F", K: "#484848", O: "#FF8A1F",
+  L: "#6CC3FF", M: "#B81236" };
+var R12 = "RRRRRRRRRRRR", W12 = "WWWWWWWWWWWW", G12 = "GGGGGGGGGGGG", N12 = "NNNNNNNNNNNN";
+var FLAGS = {
+  "United States": ["NWNWNRRRRRRR", "WNWNWWWWWWWW", "NWNWNRRRRRRR", "WNWNWWWWWWWW", "NWNWNRRRRRRR", W12, R12, W12, R12],
+  "United Kingdom": ["WNNNWRRWNNNW", "NWNNWRRWNNWN", "NNWNWRRWNWNN", "WWWWWRRWWWWW", R12, "WWWWWRRWWWWW", "NNWNWRRWNWNN",
+    "NWNNWRRWNNWN", "WNNNWRRWNNNW"],
+  "Singapore": [R12, "RRWRWRRRRRRR", "RWRRRWRRRRRR", "RRWRWRRRRRRR", R12, W12, W12, W12, W12],
+  "China": ["RRRRRRYRRRRR", "RRYRRRRYRRRR", "RYYYRRRYRRRR", "RRYRRRYRRRRR", R12, R12, R12, R12, R12],
+  "Hong Kong": [R12, R12, "RRRRRWWRRRRR", "RRRRWWWWRRRR", "RRRRWRRWRRRR", "RRRRWWWWRRRR", "RRRRRWWRRRRR", R12, R12],
+  "Macao": [G12, G12, "GGGGGWWGGGGG", "GGGWGWWGWGGG", "GGGWWWWWWGGG", "GGGGWWWWGGGG", G12, G12, G12],
+  "Brazil": [G12, "GGGGGYYGGGGG", "GGGYYYYYYGGG", "GGYYYBBYYYGG", "GYYYBBBBYYYG", "GGYYYBBYYYGG", "GGGYYYYYYGGG", "GGGGGYYGGGGG", G12],
+  "Canada": ["RRRWWWWWWRRR", "RRRWWWWWWRRR", "RRRWWRRWWRRR", "RRRWRRRRWRRR", "RRRWRRRRWRRR", "RRRWWRRWWRRR", "RRRWWRRWWRRR",
+    "RRRWWWWWWRRR", "RRRWWWWWWRRR"],
+  "Greece": ["BBWBBBBBBBBB", "BBWBBWWWWWWW", "WWWWWBBBBBBB", "BBWBBWWWWWWW", "BBWBBBBBBBBB", W12, "BBBBBBBBBBBB", W12, "BBBBBBBBBBBB"],
+  "Australia": ["WNRNWNNNNNNN", "NWRWNNNNWNNN", "RRRRRNNNNNWN", "NWRWNNNWNNNN", "WNRNWNNNNNNN", N12, "NNWNNNNNWNNN", N12, N12],
+  "New Zealand": ["WNRNWNNNNNNN", "NWRWNNNNRNNN", "RRRRRNNNNNRN", "NWRWNNNRNNNN", "WNRNWNNNNNNN", N12, "NNNNNNNNRNNN", N12, N12],
+  "Switzerland": [R12, R12, "RRRRRWWRRRRR", "RRRRRWWRRRRR", "RRRWWWWWWRRR", "RRRRRWWRRRRR", "RRRRRWWRRRRR", R12, R12],
+  "Turkey": [R12, R12, "RRRWWRRRRRRR", "RRWRRRRWRRRR", "RRWRRRWWRRRR", "RRWRRRRWRRRR", "RRRWWRRRRRRR", R12, R12],
+  "Tunisia": [R12, R12, "RRRRRWWRRRRR", "RRRRWWWWRRRR", "RRRRWRRWRRRR", "RRRRWWWWRRRR", "RRRRRWWRRRRR", R12, R12],
+  "Pakistan": ["WWWGGGGGGGGG", "WWWGGGGGGGGG", "WWWGGGWWGGGG", "WWWGGWGGGWGG", "WWWGGWGGGGGG", "WWWGGWGGWGGG", "WWWGGGWWGGGG",
+    "WWWGGGGGGGGG", "WWWGGGGGGGGG"],
+  "South Korea": [W12, "WKWWWWWWWWKW", "WWWWWRRWWWWW", "WWWWRRRRWWWW", "WWWWRRBBWWWW", "WWWWBBBBWWWW", "WWWWWBBWWWWW", "WKWWWWWWWWKW", W12],
+  "South Africa": ["GGRRRRRRRRRR", "YGGRRRRRRRRR", "KYGGWWWWWWWW", "KKYGGGGGGGGG", "KKKYGGGGGGGG", "KKYGGGGGGGGG", "KYGGWWWWWWWW",
+    "YGGBBBBBBBBB", "GGBBBBBBBBBB"],
+  "Chile": ["BBBBWWWWWWWW", "BWWBWWWWWWWW", "BWWBWWWWWWWW", "BBBBWWWWWWWW", R12, R12, R12, R12, R12],
+  "Taiwan": ["BBBBBBRRRRRR", "BBWWBBRRRRRR", "BBWWBBRRRRRR", "BBBBBBRRRRRR", R12, R12, R12, R12, R12],
+  "Malaysia": ["NNNNNNRRRRRR", "NYYNYNWWWWWW", "NYNNNNRRRRRR", "NYYNYNWWWWWW", "NNNNNNRRRRRR", W12, R12, W12, R12],
+  "Israel": [W12, "BBBBBBBBBBBB", W12, "WWWWWBBWWWWW", "WWWWBWWBWWWW", "WWWWWBBWWWWW", W12, "BBBBBBBBBBBB", W12],
+  "Saudi Arabia": [G12, G12, "GGWGWWGWWGGG", "GGWWWGWWWGGG", G12, "GGWWWWWWWGGG", G12, G12, G12],
+  "United Arab Emirates": ["RRRGGGGGGGGG", "RRRGGGGGGGGG", "RRRGGGGGGGGG", "RRRWWWWWWWWW", "RRRWWWWWWWWW", "RRRWWWWWWWWW",
+    "RRRKKKKKKKKK", "RRRKKKKKKKKK", "RRRKKKKKKKKK"],
+  "Dominican Republic": ["BBBBBWWRRRRR", "BBBBBWWRRRRR", "BBBBBWWRRRRR", "BBBBBWWRRRRR", W12, "RRRRRWWBBBBB", "RRRRRWWBBBBB",
+    "RRRRRWWBBBBB", "RRRRRWWBBBBB"],
+  "Portugal": ["GGGGGRRRRRRR", "GGGGGRRRRRRR", "GGGGGRRRRRRR", "GGGGYYRRRRRR", "GGGYRRYRRRRR", "GGGGYYRRRRRR", "GGGGGRRRRRRR",
+    "GGGGGRRRRRRR", "GGGGGRRRRRRR"],
+  "Georgia": ["WWWWWRRWWWWW", "WWRWWRRWWRWW", "WWWWWRRWWWWW", "WWWWWRRWWWWW", R12, "WWWWWRRWWWWW", "WWWWWRRWWWWW", "WWRWWRRWWRWW", "WWWWWRRWWWWW"],
+  "Cyprus": [W12, W12, "WWWWWWWOOWWW", "WWWOOOOOWWWW", "WWWWOOOWWWWW", W12, "WWWWGWWGWWWW", "WWWWWGGWWWWW", W12],
+  "Japan": "o:WR", "Bangladesh": "o:GR", "Kazakhstan": "o:LY", "Vietnam": "s:RY", "Morocco": "s:RG", "Albania": "s:RK",
+  "France": "v:BWR", "Italy": "v:GWR", "Ireland": "v:GWO", "Belgium": "v:KYR", "Romania": "v:BYR", "Moldova": "v:BYR+O",
+  "Mexico": "v:GWR+O", "Peru": "v:RWR", "Nigeria": "v:GWG", "Guatemala": "v:LWL+G", "Senegal": "v:GYR+G",
+  "Germany": "h:KRY", "Netherlands": "h:RWB", "Luxembourg": "h:RWL", "Austria": "h:RWR", "Hungary": "h:RWG", "Bulgaria": "h:WGR",
+  "Russia": "h:WBR", "Slovakia": "h:WBR+R", "Slovenia": "h:WBR", "Serbia": "h:RBW", "Croatia": "h:RWB+R", "Lithuania": "h:YGR",
+  "Estonia": "h:BKW", "Armenia": "h:RBO", "India": "h:OWG+B", "Iraq": "h:RWK+G", "Egypt": "h:RWK+Y", "Iran": "h:GWR+R",
+  "Argentina": "h:LWL+Y", "Bolivia": "h:RYG", "Venezuela": "h:YBR+W", "Nicaragua": "h:BWB+L", "Honduras": "h:LWL+B",
+  "El Salvador": "h:BWB+G", "Ghana": "h:RYG+K", "Ethiopia": "h:GYR+B",
+  "Spain": "r:RRYYYYYRR", "Poland": "r:WWWWWRRRR", "Ukraine": "r:BBBBBYYYY", "Indonesia": "r:RRRRRWWWW", "Latvia": "r:MMMMWMMMM",
+  "Colombia": "r:YYYYYBBRR", "Ecuador": "r:YYYYYBBRR+N", "Thailand": "r:RWWNNNWWR", "Costa Rica": "r:BBWRRRWBB", "Kenya": "r:KKWRRRWGG+W",
+  "Cabo Verde": "r:BBBBWRWBB",
+  "Finland": "x:WB", "Sweden": "x:BY", "Denmark": "x:RW", "Norway": "x:RWN", "Iceland": "x:BWR",
+  "Czechia": "t:BWR", "Philippines": "t:WBR", "Puerto Rico": "t:BRWRWR", "Cuba": "t:RBWBWB", "Jordan": "t:RKWG",
+};
+var FLAG_ALIAS = { "Türkiye": "Turkey", "Czech Republic": "Czechia", "Viet Nam": "Vietnam", "Cape Verde": "Cabo Verde", "Macau": "Macao",
+  "USA": "United States", "Russian Federation": "Russia", "Republic of Korea": "South Korea", "UAE": "United Arab Emirates" };
+
+function flagRows(country) {
+  var name = String(country || "").replace(/^The /, "");
+  name = Object.prototype.hasOwnProperty.call(FLAG_ALIAS, name) ? FLAG_ALIAS[name] : name;
+  var f = Object.prototype.hasOwnProperty.call(FLAGS, name) ? FLAGS[name] : null;
+  if (!f || typeof f !== "string") return f;
+  var how = f.charAt(0);
+  var parts = f.slice(2).split("+");
+  var c = parts[0], rows = [];
+  for (var y = 0; y < 9; y++) {
+    var row = "";
+    for (var x = 0; x < 12; x++) {
+      var dx = Math.abs(x - 5.5), dy = Math.abs(y - 4);
+      var ch = c.charAt(0);
+      if (how === "h") ch = c.charAt(Math.floor((y * c.length) / 9));
+      else if (how === "v") ch = c.charAt(Math.floor((x * c.length) / 12));
+      else if (how === "r") ch = c.charAt(y);
+      else if (how === "t") { if (x >= 5 - dy) ch = c.charAt(1 + Math.floor((y * (c.length - 1)) / 9)); }
+      else if (how === "x") {
+        if (dy <= 1 || (x >= 3 && x <= 5)) ch = c.charAt(1);
+        if (c.length > 2 && (y === 4 || x === 4)) ch = c.charAt(2);
+      } else if (how === "o") { if (dx * dx + dy * dy < 8) ch = c.charAt(1); }
+      else if (how === "s") { if ((dy < 1 && dx < 3) || (dy < 2 && dx < 1) || (y === 5 && dx < 2) || (y === 6 && dx > 1 && dx < 2)) ch = c.charAt(1); }
+      if (parts[1] && y === 4 && dx < 1) ch = parts[1];
+      row += ch;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function flagEl(v) {
+  var rows = flagRows(v.country);
+  if (!rows) return xpm("flag", "front", 0, 0, ["."], { "#": "#000000" }); // clears the previous card's flag
+  var all = rows.join(""), colors = {};
+  Object.keys(FLAG_COLORS).forEach(function (k) { if (all.indexOf(k) >= 0) colors[k] = FLAG_COLORS[k]; });
+  return xpm("flag", "front", 4, 3, rows, colors);
+}
+function cardTextX(v) { return flagRows(v.country) ? 18 : 4; }
+
 // ---------- drawing: screens ----------
 
 var lastLayout = "";
 var lastPayload = "";
+var onScreen = {}; // ids drawn on top of the two backgrounds
+function noteOnScreen(els) { els.forEach(function (e) { if (e.id !== "bg" && e.id !== "bgb") onScreen[e.id] = true; }); }
 
 function inCard() {
   return state.mode === "live" && !state.error && state.visitors.length > 0 && state.shown < VISITOR_SHOWS;
@@ -764,11 +1071,12 @@ function layoutKey() {
   if (state.mode === "live") {
     if (loading()) return "loader" + (state.lastError ? "-err" + state.lastError.at : "");
     if (state.setup) return "setup-" + state.setup;
+    if (state.party) return "party";
     return "live" + (state.lastError ? "-err" + state.lastError.at : "") +
       (state.blockedUntil > Date.now() ? "-blocked" : state.error ? "-error" : inCard() ? "-card" : "") +
       (codeOnBack() ? "-code" : "") + (state.day && state.day.ready && clockFirst(state.day) ? "-clockfirst" : "");
   }
-  return state.mode;
+  return chartOn() ? "chart" : state.mode;
 }
 
 // The loader stays until today's numbers are in, so the live view never shows a misleading 0. A failed attempt
@@ -779,13 +1087,29 @@ function loading() {
 }
 
 // Loader: the Anosys mark and name; the dots fill while today's data loads.
+// The Anosys mark with text scrolling past behind it: the text runs from under the mark, a patch of background hides it
+// up to the mark's own right edge, row by row, and the mark goes on top.
+function logoAndText(front, id, str, color) {
+  front.push(panel(skin().panel));
+  var line = scrollingText(id, str, color, 9, 63);
+  line.text = "  " + line.text; // starts clear of the mark
+  front.push(line);
+  var w = MONO_SMALL[0].length + 1, patch = [];
+  for (var r = 0; r < 15; r++) {
+    var edge = MONO_SMALL[Math.min(r, MONO_SMALL.length - 1)].replace(/[.]+$/, "").length + 1;
+    patch.push("#".repeat(edge) + ".".repeat(w - edge));
+  }
+  var p = skin().flat ? ["#000000", "#000000"] : skin().panel;
+  front.push(xpm("patch", "front", 2, 1, patch, { "#": [mix(p[0], p[1], 1 / 15), p[1]] }));
+  front.push(xpm("logo", "front", 2, 1, MONO_SMALL, { "#": skin().totalGrad, r: litAccent() }));
+}
+
 function drawLoader(front, back) {
-  front.push(xpm("logo", "front", 2, 1, MONO_SMALL, { "#": "#FFFFFF", r: hex6(skin().accent) }));
-  // The app's name scrolls once beside the mark while today's data loads.
-  front.push(scrollingText("name", LOADER_TITLE, "#FFFFFFFF", 20, 52));
+  // The app's name scrolls once, out from behind the mark, while today's data loads.
+  logoAndText(front, "name", LOADER_TITLE, "#FFFFFFFF");
   back.push(xpm("logo_back", "back", 4, 6, MONO_BIG, { "#": "#FFFFFF", "+": "#888888", r: "#AAAAAA" }));
   back.push(text("t1", "back", "Website visitor", { x: 50, y: 12, font: "normal", width: 80 }));
-  back.push(text("t2", "back", "tracker (by Anosys)", { x: 50, y: 26, font: "normal", width: 80 }));
+  back.push(text("t2", "back", "tracker by anosys.ai", { x: 50, y: 26, font: "normal", width: 80 }));
   back.push(text("t3", "back", "loading today...", { x: 50, y: 50, font: "small", width: 80 }));
 }
 
@@ -807,8 +1131,7 @@ function drawSetup(front, back) {
     title = "Add your website";
     lines = ["In the app settings:", "A Paste your Pixel key from", "console.anosys.ai > Collect", "B Or type a name in", "'Create pixel' (needs a", "read+write MCP key; or make", "the pixel in the console)"];
   }
-  front.push(xpm("logo", "front", 0, 1, MONO_SMALL, { "#": "#FFFFFF", r: hex6(skin().accent) }));
-  front.push(scrollingText("line", title, col("accent"), 19, 53));
+  logoAndText(front, "line", title, col("accent"));
   for (var i = 0; i < lines.length && i < 8; i++) {
     back.push(text("s" + i, "back", lines[i], { y: i * 10, font: "small", width: 128 }));
   }
@@ -897,7 +1220,7 @@ function smallWidth(str) { return smallRows(str)[0].length; }
 function smallText(id, str, color, x, y, align) {
   var rows = smallRows(str);
   var left = align === "right" ? x - rows[0].length : x;
-  return xpm(id, "front", left, y, rows, { "#": hex6(color) });
+  return xpm(id, "front", left, y, rows, { "#": lit(color) });
 }
 
 // The clock as hours over minutes on the right edge (11 px wide). Steady: the clock-first layout's colon is what
@@ -928,11 +1251,22 @@ var ICON_BOT = ["#...#", ".#.#.", "#####", "#...#", "##.##", "#...#", "#####"];
 // Humans over bots on the left, each an icon and a number. Returns the width used.
 function countLabels(front, day) {
   var hn = shortCount(day.H), bn = shortCount(day.B);
-  front.push(xpm("ihum", "front", 0, 0, ICON_HUMAN, { "#": hex6(skin().human) }));
-  front.push(xpm("ibot", "front", 0, 9, ICON_BOT, { "#": hex6(skin().bot) }));
+  front.push(xpm("ihum", "front", 0, 0, ICON_HUMAN, { "#": lit(skin().human) }));
+  front.push(xpm("ibot", "front", 0, 9, ICON_BOT, { "#": lit(skin().bot) }));
   front.push(smallText("hum", hn, col("human"), 7, 0));
   front.push(smallText("bot", bn, col("bot"), 7, 9));
   return 7 + Math.max(smallWidth(hn), smallWidth(bn));
+}
+
+// Ahead of or behind yesterday at this time: a green or red arrow, a dash when level. Drawn empty when it isn't known
+// or doesn't fit, so the one on screen goes away.
+var TREND_W = 6; // the arrow and the gap before it
+function trendEl(x) {
+  var t = x === null ? null : vsYesterday();
+  if (!t) return xpm("trend", "front", 0, 0, ["."], { "#": "#000000" });
+  if (!t.change) return xpm("trend", "front", x, 7, ["#####"], { "#": hex6(col("dim")) });
+  return t.change > 0 ? xpm("trend", "front", x, 5, ["..#..", ".###.", "#####", ".###.", ".###.", ".###."], { "#": lit("#2BE38A") })
+    : xpm("trend", "front", x, 5, [".###.", ".###.", ".###.", "#####", ".###.", "..#.."], { "#": lit("#FF4455") });
 }
 
 function liveFront(front, day) {
@@ -946,7 +1280,9 @@ function liveFront(front, day) {
       Array.prototype.push.apply(front, probe);
       // The colon blinks while Anosys is being queried.
       var shown = state.busy && !blinkOn() ? t.replace(":", " ") : t;
-      front.push(bigText("bigclock", shown, col("time"), leftW + 2 + Math.floor((72 - leftW - 2 - cw) / 2), 1, "left"));
+      var tw = vsYesterday() && leftW + 2 + cw + TREND_W <= 72 ? TREND_W : 0;
+      front.push(bigText("bigclock", shown, col("time"), leftW + 2 + Math.floor((72 - leftW - 2 - cw - tw) / 2), 1, "left"));
+      front.push(trendEl(tw ? 67 : null));
       return;
     }
   }
@@ -955,11 +1291,15 @@ function liveFront(front, day) {
   var room = x1 - x0;
   var big = bigRows(n);
   if (big.width <= room) {
-    front.push(bigText("total", n, col("total"), x0 + Math.floor((room - big.width) / 2), 1, "left"));
+    var trend = vsYesterday() && big.width + TREND_W <= room + 1 ? TREND_W : 0;
+    var tx = x0 + Math.max(0, Math.floor((room - big.width - trend) / 2));
+    front.push(bigText("total", n, skin().totalGrad, tx, 1, "left"));
+    front.push(trendEl(trend ? tx + big.width + 1 : null));
   } else {
     // Not enough room for the big digits: the largest built-in font, centred.
     front.push(text("total", "front", n, { x: x0 + Math.floor(room / 2), y: 1, align: "top_mid",
       font: n.length * 7 <= room ? "extra_large" : "large", color: col("total") }));
+    front.push(trendEl(null));
   }
   var ck = clockEls();
   front.push(ck[0], ck[1]);
@@ -978,16 +1318,21 @@ function drawLive(front, back) {
     front.push(scrollingText("line", state.error, ERROR_COLOR + "FF", 0, 72));
   } else if (inCard()) {
     var v = state.visitors[state.index % state.visitors.length];
+    front.push(kindPanel(v));
     // A 2-pixel bar in the visitor's colour, then place and page.
     front.push({ id: "kind", type: "rectangle", display: "front", x: 0, y: 1, width: 2, height: 14,
-      fill: "solid", fill_colors: [kindColor(v)], border_width: 0 });
-    front.push(scrollingText("line", visitLine(v), kindColor(v), 4, 68));
+      fill: "gradient_v", fill_colors: lit(kindColor(v)).map(function (c) { return c + "FF"; }), border_width: 0 });
+    var lx = cardTextX(v);
+    front.push(flagEl(v));
+    front.push(scrollingText("line", visitLine(v), onPanel(kindColor(v)), lx, 72 - lx));
   } else {
+    front.push(panel(skin().panel));
     liveFront(front, day);
   }
   if (state.lastError) return drawErrorBack(back);
   if (codeOnBack()) return drawCodeBack(back);
-  back.push(text("b0", "back", "Today  " + day.H + " human  " + day.B + " bot", { font: "small", width: 128 }));
+  back.push(text("b0", "back", "Today  " + day.H + " human  " + day.B + " bot" +
+    (vsYesterday() ? "  " + signedPct(vsYesterday().change) : ""), { font: "small", width: 128 }));
   var vs = day.history;
   for (var r = 0; r < 7; r++) {
     var row = vs[r];
@@ -1010,13 +1355,14 @@ function browseItem() {
 
 function drawBrowse(front, back) {
   var v = browseItem();
-  front.push(xpm("rew", "front", 0, 5, REWIND, { "#": hex6(skin().accent) }));
+  front.push(v ? kindPanel(v) : panel(skin().panel));
+  front.push(xpm("rew", "front", 0, 5, REWIND, { "#": litAccent() }));
   if (!v) {
     front.push(scrollingText("line", "no visits yet today", col("dim"), 9, 63));
     back.push(text("b0", "back", "No visits yet today", { font: "normal", width: 128 }));
     return;
   }
-  front.push(scrollingText("line", hhmm(v.ms) + " " + visitLine(v), kindColor(v), 9, 63));
+  front.push(scrollingText("line", hhmm(v.ms) + " " + visitLine(v), onPanel(kindColor(v)), 9, 63));
   drawBackDetails(back, v, (state.browse.i + 1) + " of " + state.day.history.length + "  " + hhmm(v.ms) + "  " + kindWord(v));
 }
 
@@ -1025,7 +1371,8 @@ function drawVisit(front, back) {
   var v = browseItem();
   if (!v) return drawBrowse(front, back);
   var full = hhmm(v.ms) + "  " + place(v) + "  " + v.paths.join(" > ") + (v.isp ? "  " + v.isp : "") + "  " + kindWord(v);
-  front.push(scrollingText("detail", full, kindColor(v), 0, 72));
+  front.push(kindPanel(v));
+  front.push(scrollingText("detail", full, onPanel(kindColor(v)), 0, 72));
   drawBackDetails(back, v, (state.browse.i + 1) + " of " + state.day.history.length + "  " + hhmm(v.ms) + "  " + kindWord(v));
 }
 
@@ -1039,7 +1386,120 @@ function statsPages() {
   return out;
 }
 
+// Today by hour: a 2-pixel bar an hour, bots below and humans on top, as tall as the busiest hour. Hours still to come
+// are a dim line.
+function chartOn() { return !!(state.mode === "stats" && state.stats && state.stats.chart && state.day && state.day.hours); }
+
+// In the chart's top right corner: a zig-zag line climbing to an arrowhead when today is ahead of yesterday at this time,
+// the same upside down in red when it's behind. Nothing when level or not known.
+var ZIGZAG = [
+  "..........#####",
+  "...........####",
+  "....#.......###",
+  "...###.....####",
+  "..##.##...##..#",
+  ".##...##.##....",
+  "##.....###.....",
+  "#.......#......",
+];
+var ZIGZAG_X = 57;
+function zigzag() {
+  var t = vsYesterday();
+  if (!t || !t.change) return null;
+  return t.change > 0 ? { rows: ZIGZAG, color: "#2BE38A" } : { rows: ZIGZAG.slice().reverse(), color: "#FF4455" };
+}
+// Rows free for a bar in this screen column, keeping one clear below the arrow.
+function roomUnder(arrow, x) {
+  for (var r = arrow ? arrow.rows.length - 1 : -1; r >= 0; r--) {
+    if (arrow.rows[r].charAt(x - ZIGZAG_X) === "#") return 16 - r - 2;
+  }
+  return 16;
+}
+
+function drawChart(front, back) {
+  var day = state.day, H = 16, arrow = zigzag();
+  var last = Math.min(23, Math.floor((day.countedTo - 1 - day.start) / 3600000));
+  var max = 0, top = 0;
+  day.hours.forEach(function (h, i) { if (h.H + h.B > max) { max = h.H + h.B; top = i; } });
+  max = Math.max(1, max);
+  // Busy evening hours would run into the arrow: then every bar gets shorter, so they still compare.
+  var tallest = H;
+  day.hours.forEach(function (h, i) {
+    var room = Math.min(roomUnder(arrow, i * 3), roomUnder(arrow, i * 3 + 1));
+    while (tallest > 1 && Math.round(((h.H + h.B) / max) * tallest) > room) tallest--;
+  });
+  var rows = [];
+  for (var y = 0; y < H; y++) {
+    var up = H - 1 - y; // rows from the bottom
+    var row = "";
+    for (var i = 0; i < 24; i++) {
+      var h = day.hours[i], n = h.H + h.B;
+      var tall = n ? Math.max(1, Math.round((n / max) * tallest)) : 0;
+      // Any humans at all get at least one row, or a busy bot hour would hide them.
+      var hum = h.H ? Math.max(1, Math.min(tall, Math.round((h.H / n) * tall))) : 0;
+      if (hum && h.B && tall < 2) tall = 2;
+      var ch = up < tall - hum ? "+" : up < tall ? "#" : up === 0 ? (i > last ? "-" : "=") : ".";
+      row += (i ? "." : "") + ch + ch;
+    }
+    rows.push(row);
+  }
+  front.push(panel(skin().panel));
+  front.push(xpm("chart", "front", 0, 0, rows, { "#": lit(skin().human), "+": lit(skin().bot), "-": mix(skin().panel[0], "#FFFFFF", 0.15),
+    "=": hex6(skin().dim) }));
+  front.push(arrow ? xpm("zigzag", "front", ZIGZAG_X, 0, arrow.rows, { "#": lit(arrow.color) })
+    : xpm("zigzag", "front", 0, 0, ["."], { "#": "#000000" }));
+  var was = vsYesterday();
+  var all = day.yest ? sumHours(day.yest) : null;
+  var lines = [
+    "Today       " + day.H + " human  " + day.B + " bot",
+    was ? "Yest by now " + was.H + " human  " + was.B + " bot" : "No visits by now yesterday",
+    was ? "Change      " + signedPct(was.change) : " ",
+    all ? "Yest total  " + all.H + " human  " + all.B + " bot" : " ",
+    day.n ? "Busiest     " + pad2(top) + ":00, " + max + " visits" : " ",
+    bestDay() ? "Best day    " + bestDay() + " visits" : " ",
+  ];
+  back.push(text("c0", "back", "Today by hour", { font: "normal", width: 128 }));
+  for (var r = 0; r < lines.length; r++) back.push(text("c" + (r + 1), "back", lines[r], { y: 16 + r * 10, font: "small", width: 128 }));
+}
+
+// A milestone: confetti bursting up behind the number, then the words.
+// The bar takes a few tenths of a second to draw a frame, so the frame
+// shown follows the clock and slow ones are skipped.
+var PARTY_FRAMES = 44, PARTY_MS = 140;
+function drawParty(front, back) {
+  var p = state.party, t = p.f % 22;
+  var grid = [];
+  for (var y = 0; y < 16; y++) { grid.push([]); for (var x = 0; x < 72; x++) grid[y].push("."); }
+  for (var i = 0; i < 40; i++) {
+    // Scattered, but the same every time: each piece has its own sideways and upward speed.
+    var rx = (Math.sin(i * 12.9898) * 43758.5453) % 1, ry = Math.abs((Math.sin(i * 78.233) * 24634.6345) % 1);
+    var px = Math.round(36 + rx * 3.4 * t);
+    var py = Math.round(15 - (1.2 + ry * 1.5) * t + 0.11 * t * t);
+    if (px >= 0 && px < 72 && py >= 0 && py < 16) grid[py][px] = "abcd".charAt(i % 4);
+  }
+  front.push(panel(skin().panel));
+  front.push(xpm("fx", "front", 0, 0, grid.map(function (r) { return r.join(""); }),
+    { a: skin().human, b: skin().bot, c: skin().accent, d: "#FFE45C" }));
+  var words = p.f >= PARTY_FRAMES / 2;
+  front.push(words ? xpm("pnum", "front", 0, 0, ["."], { "#": "#000000" }) : bigText("pnum", p.title, skin().totalGrad, 36, 1, "center"));
+  front.push(text("pline", "front", words ? p.line : " ", { x: 36, y: 1, font: "large", align: "top_mid", color: "#FFFFFFFF" }));
+  back.push(text("p0", "back", p.line, { font: "normal", width: 128 }));
+  back.push(text("p1", "back", state.day.H + " human  " + state.day.B + " bot today", { y: 20, font: "small", width: 128 }));
+}
+async function runParty() {
+  var t0 = Date.now(), f = 0;
+  while (f < PARTY_FRAMES && !turned && !state.stopped && state.mode === "live") {
+    state.party.f = f;
+    await draw();
+    await nap(30);
+    f = Math.floor((Date.now() - t0) / PARTY_MS);
+  }
+  state.party = null;
+}
+
 function drawStats(front, back) {
+  if (chartOn()) return drawChart(front, back);
+  front.push(panel(skin().panel));
   var pages = statsPages();
   if (!state.day || !state.day.ready) {
     front.push(scrollingText("line", "counting today...", col("dim"), 0, 72));
@@ -1060,10 +1520,10 @@ function drawStats(front, back) {
   front.push(on ? text("dom", "front", " ", { x: 0, y: 1, font: "large" })
     : scrollingText("dom", p.label, p.total ? col("total") : col("text"), 0, 72));
   // Card 2: humans on the top row and bots on the bottom: icon and count on the left, share on the right.
-  front.push(xpm("ih", "front", 0, 0, on ? ICON_HUMAN : none, { "#": hex6(skin().human) }));
+  front.push(xpm("ih", "front", 0, 0, on ? ICON_HUMAN : none, { "#": lit(skin().human) }));
   front.push(on ? smallText("h", shortCount(p.H), col("human"), iw + 2, 0) : xpm("h", "front", 0, 0, none, { "#": "#000000" }));
   front.push(on ? smallText("hp", pct(p.H, t), col("human"), 72, 0, "right") : xpm("hp", "front", 0, 0, none, { "#": "#000000" }));
-  front.push(xpm("ib", "front", 0, 9, on ? ICON_BOT : none, { "#": hex6(skin().bot) }));
+  front.push(xpm("ib", "front", 0, 9, on ? ICON_BOT : none, { "#": lit(skin().bot) }));
   front.push(on ? smallText("b", shortCount(p.B), col("bot"), iw + 2, 9) : xpm("b", "front", 0, 0, none, { "#": "#000000" }));
   front.push(on ? smallText("bp", pct(p.B, t), col("bot"), 72, 9, "right") : xpm("bp", "front", 0, 0, none, { "#": "#000000" }));
   back.push(text("hd0", "back", "Today", { font: "normal", width: 60 }));
@@ -1080,28 +1540,42 @@ function drawStats(front, back) {
 }
 
 async function draw() {
-  var front = [];
-  var back = [];
-  if (state.mode === "browse") drawBrowse(front, back);
-  else if (state.mode === "visit") drawVisit(front, back);
-  else if (state.mode === "stats") drawStats(front, back);
-  else if (loading()) drawLoader(front, back);
-  else if (state.setup) drawSetup(front, back);
-  else drawLive(front, back);
+  var front, back, key;
+  // Some screens end on a timer (the loader, a countdown). If that happens while the screen is being built, build it
+  // again, so the elements always belong to the layout they are filed under.
+  do {
+    key = layoutKey();
+    front = [];
+    back = [];
+    if (state.mode === "browse") drawBrowse(front, back);
+    else if (state.mode === "visit") drawVisit(front, back);
+    else if (state.mode === "stats") drawStats(front, back);
+    else if (loading()) drawLoader(front, back);
+    else if (state.setup) drawSetup(front, back);
+    else if (state.party) drawParty(front, back);
+    else drawLive(front, back);
+  } while (key !== layoutKey());
   try {
-    // Elements stay on screen until replaced, so clear when the layout changes.
-    var key = layoutKey();
     // Elements stay on screen until replaced, so clear when the layout changes. (Screens that follow each other
     // quickly, like the summary's cards, keep one layout and the same element ids, so they swap without a blank.)
+    // The bar shows its own "Loading..." as soon as an app has nothing on a display, so the background stays and only
+    // what was drawn on it goes.
     if (lastLayout !== key) {
-      await bar("DELETE", "display/draw?application_name=" + APP_ID);
+      var gone = Object.keys(onScreen);
+      if (!lastLayout) await bar("DELETE", "display/draw?application_name=" + APP_ID);
+      else if (gone.length) await bar("DELETE", "display/draw", { application_name: APP_ID, element_ids: gone });
+      onScreen = {};
       lastLayout = key;
       lastPayload = "";
     }
     // Sending the same elements again would restart any scrolling text, so only send what changed.
+    if (!front.some(function (e) { return e.id === "bg"; })) front.unshift(panel(skin().panel));
+    back.unshift({ id: "bgb", type: "rectangle", display: "back", x: 0, y: 0, width: 1, height: 1,
+      fill: "solid", fill_colors: ["#000000FF"], border_width: 0 });
     var els = front.concat(back);
     var payload = JSON.stringify(els);
-    if (els.length && payload !== lastPayload) {
+    if (payload !== lastPayload) {
+      noteOnScreen(els);
       await bar("POST", "display/draw", { application_name: APP_ID, elements: els });
       lastPayload = payload;
     }
@@ -1123,10 +1597,11 @@ function startBlink() {
       if (!blinking) { resolve(); return; }
       // Only touch the screen when the live view is what's already on it; otherwise (e.g. the loader is still
       // showing) these elements would land on top of another screen.
-      var ok = state.mode === "live" && !loading() && !state.setup && !inCard() && !state.error && state.day && state.day.ready &&
+      var ok = state.mode === "live" && !loading() && !state.setup && !state.party && !inCard() && !state.error && state.day && state.day.ready &&
         lastLayout === layoutKey();
       var els = [];
       if (ok) liveFront(els, state.day);
+      if (ok) noteOnScreen(els);
       if (ok) lastPayload = ""; // the screen now differs from the last full draw
       var p = ok ? bar("POST", "display/draw", { application_name: APP_ID, elements: els }) : Promise.resolve();
       p.catch(function () {}).then(function () { setTimeout(tick, 400); });
@@ -1186,7 +1661,7 @@ var unlisten = listen("input", function (ev) {
   } else if (short && ev.key === "start") {
     if (state.setup) return;
     if (state.mode === "stats") goLive();
-    else { state.mode = "stats"; state.stats = { at: 0 }; state.browse = null; }
+    else { state.mode = "stats"; state.stats = { at: 0, chart: true }; state.browse = null; }
     poke();
   } else if (short && ev.key === "back") {
     if (state.mode === "visit") state.mode = "browse";
@@ -1198,6 +1673,10 @@ var unlisten = listen("input", function (ev) {
 
 // ---------- main loop ----------
 
+function sameSite(a, b) {
+  return a.demo === b.demo && a.apiKey === b.apiKey && a.pixelKey === b.pixelKey && a.createName === b.createName;
+}
+
 function sameSettings(a, b) {
   return a.demo === b.demo && a.apiKey === b.apiKey && a.pixelKey === b.pixelKey && a.createName === b.createName && a.minutes === b.minutes &&
     a.showBots === b.showBots && a.excludeIps.join(",") === b.excludeIps.join(",");
@@ -1206,6 +1685,8 @@ function sameSettings(a, b) {
 async function main() {
   var nextQuery = 0;
   var lastSettingsAt = 0;
+  var hoursAt = 0; // when the visits by hour may be read (again)
+  try { state.bootSkin = (await loadSettings()).skin; } catch (e) { log("settings", e); } // the loader in the right colours
   await draw(); // the loader, straight away
   while (!state.stopped) {
     var now = Date.now();
@@ -1216,9 +1697,10 @@ async function main() {
         lastSettingsAt = now;
         if (prev && !sameSettings(prev, state.settings)) {
           nextQuery = 0;
-          state.day = null; // what counts changed: read the day again
+          // What counts changed: read the day again, keeping the last numbers up meanwhile unless they are another site's.
+          if (!sameSite(prev, state.settings)) state.day = null;
+          else if (state.day) state.day.stale = true;
           state.visitors = [];
-          state.started = Date.now();
         }
         await resolvePixel();
       }
@@ -1248,10 +1730,18 @@ async function main() {
         // Next run just after the next window closes; after a failure wait longer each time (2, 4, 6 ... up to
         // 15 min), or as long as Anosys asks.
         nextQuery = state.failures ? Date.now() + state.backoffMs : windowFor().end + span + INGEST_LAG_MS;
+      } else if (state.day && state.day.ready && !state.day.hours && state.mode === "live" && now >= hoursAt) {
+        // Once a day, right after the first refresh, so the chart is ready when Start is pressed. The app works without
+        // it, so a failure only means trying later.
+        startBlink();
+        try { await loadHours(); } catch (e) { log("hours", e); hoursAt = Date.now() + 10 * 60000; }
+        await stopBlink();
       }
     } catch (e) {
       log("loop", e);
     }
+    turned = false;
+    if (state.party) await runParty();
     await draw();
 
     if (loading()) {
@@ -1264,8 +1754,9 @@ async function main() {
     } else if (state.mode === "stats") {
       var pages = statsPages();
       var cur = pages.length ? pages[state.stats.at % pages.length] : null;
-      await nap(!cur ? 3000 : state.stats.numbers ? 5000 : Math.max(2500, readMs(cur.label, 72) - 1500));
-      if (state.mode === "stats" && !turned && pages.length) {
+      await nap(chartOn() ? 8000 : !cur ? 3000 : state.stats.numbers ? 5000 : Math.max(2500, readMs(cur.label, 72) - 1500));
+      if (chartOn() && !turned) state.stats.chart = false;
+      else if (state.mode === "stats" && !turned && pages.length) {
         // Each domain: its name, then its numbers. One pass through every domain and the total, then back to live.
         if (!state.stats.numbers) state.stats.numbers = true;
         else {
@@ -1278,7 +1769,7 @@ async function main() {
       await nap(1000);
     } else if (inCard()) {
       var cur = state.visitors[state.index % state.visitors.length];
-      await nap(Math.max(ROTATE_MS, readMs(visitLine(cur), 68)));
+      await nap(Math.max(ROTATE_MS, readMs(visitLine(cur), 72 - cardTextX(cur))));
       if (state.mode === "live" && !turned) {
         state.index = (state.index + 1) % state.visitors.length;
         state.shown++;

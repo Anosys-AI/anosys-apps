@@ -5,7 +5,7 @@ works: add one tracking tag from the free [Anosys](https://anosys.ai) analytics 
 [BUSY Bar](https://busy.app) shows humans and bots so far today, where each new visitor is and which page they
 opened, the last 100 visits, and a breakdown per domain.
 
-<p align="center"><img src="screenshots/live-total.png" width="600" alt="Today: 41 humans, 61 bots, 102 visits; the time on the right"></p>
+<p align="center"><img src="screenshots/live-total.png" width="600" alt="Today: 244 humans, 212 bots, 456 visits, ahead of yesterday; the time on the right"></p>
 
 It runs on the bar itself. Once it's set up, your computer can be off.
 
@@ -36,24 +36,36 @@ the bar is checking Anosys, the colon blinks.
 <p align="center"><img src="screenshots/live-clock.png" width="600" alt="Clock-first layout: humans and bots on the left, the time in big digits"></p>
 
 **New visitors.** When a refresh finds visitors, each one gets a moment on screen: a coloured bar (green for a
-person, orange for a bot), then their city and the page they opened. The bar beeps once, unless you turn that off.
+person, orange for a bot), then their country's flag, their city and the page they opened. The bar beeps once, unless you turn that off.
 
-<p align="center"><img src="screenshots/card.png" width="600" alt="A visitor card: a bot from Singapore, scrolling to the page it opened"></p>
+<p align="center"><img src="screenshots/card.png" width="600" alt="A visitor card: a person from Lisbon, Portugal, scrolling to the page they opened"></p>
 
 **Today's visits.** Turn the wheel left to step back through the last 100 visits, newest first, and right to come
 forward. Press the round button for the full record. The back screen always shows the details.
 
 <p align="center">
-  <img src="screenshots/browse.png" width="600" alt="Browsing today's visits: a visitor from Lisbon on /pricing"><br>
+  <img src="screenshots/browse.png" width="600" alt="Browsing today's visits: a bot from Boardman at 14:38"><br>
   <img src="screenshots/visit-back.png" width="300" alt="Back screen: time, pages, place, network and domain of the visit">
 </p>
 
-**Per domain.** Press the horizontal bar to see today per domain the pixel is on: the domain, then humans and bots
-with their share. It goes through every domain and a total, then returns to the live view.
+**Compared with yesterday.** The small arrow on the live screen is green when today is ahead of yesterday at this
+time, and red when it's behind. When today passes a round number of visits (100, 500, 1k...) or beats your best day,
+the bar celebrates for a few seconds.
+
+**Today by hour.** Press the horizontal bar for a chart of the day: one bar an hour, humans on top of bots. The
+arrow in the corner climbs or falls with the comparison to yesterday, and the back screen has the numbers.
+
+<p align="center">
+  <img src="screenshots/chart.png" width="600" alt="Today by hour: one bar an hour, with a trend arrow in the corner"><br>
+  <img src="screenshots/chart-back.png" width="300" alt="Back screen: today, yesterday by now, the change, the busiest hour and the best day">
+</p>
+
+**Per domain.** After the chart comes today per domain the pixel is on: the domain, then humans and bots with their
+share. It goes through every domain and a total, then returns to the live view.
 
 <p align="center">
   <img src="screenshots/summary-site.png" width="600" alt="example.com"><br>
-  <img src="screenshots/summary-numbers.png" width="600" alt="31 humans (40%), 47 bots (60%)"><br>
+  <img src="screenshots/summary-numbers.png" width="600" alt="183 humans (54%), 159 bots (46%)"><br>
   <img src="screenshots/summary-back.png" width="300" alt="Back screen: humans and bots per domain, with the total">
 </p>
 
@@ -63,7 +75,7 @@ with their share. It goes through every domain and a total, then returns to the 
 | --- | --- |
 | Wheel | Turn left to browse today's visits, right to come forward |
 | Round button | While browsing: the visit in full |
-| Horizontal bar | Today per domain; press again to go back |
+| Horizontal bar | Today by hour, then per domain; press again to go back |
 | Back | One step out; from the live view it closes the app |
 
 ## Settings
@@ -74,7 +86,7 @@ with their share. It goes through every domain and a total, then returns to the 
 | Pixel key | Your website pixel's key, or its whole `<script>` tag | |
 | Create pixel | A name for a new pixel, if you don't have one yet | |
 | Show tracking code | The tag for your site, on the back screen | off |
-| Skin | Colours: Anosys, Aurora, Sunset, Ocean, Amber, Mono | Anosys |
+| Skin | The colours, see below. Auto changes them with the time of day | Forest |
 | Layout | Big digits for the total, the clock, or Auto (the clock while today has under 100 visits) | Auto |
 | Refresh, minutes | How often the app checks for new visits | 5 |
 | Show bot visits | Whether bots get a visitor card | on |
@@ -86,9 +98,13 @@ with their share. It goes through every domain and a total, then returns to the 
 
 | | |
 | --- | --- |
-| <img src="screenshots/skin-anosys.png" width="300" alt="Anosys skin"><br>Anosys | <img src="screenshots/skin-aurora.png" width="300" alt="Aurora skin"><br>Aurora |
+| <img src="screenshots/skin-forest.png" width="300" alt="Forest skin"><br>Forest | <img src="screenshots/skin-anosys.png" width="300" alt="Anosys skin"><br>Anosys |
+| <img src="screenshots/skin-classic.png" width="300" alt="Classic skin"><br>Classic | <img src="screenshots/skin-aurora.png" width="300" alt="Aurora skin"><br>Aurora |
 | <img src="screenshots/skin-sunset.png" width="300" alt="Sunset skin"><br>Sunset | <img src="screenshots/skin-ocean.png" width="300" alt="Ocean skin"><br>Ocean |
 | <img src="screenshots/skin-amber.png" width="300" alt="Amber skin"><br>Amber | <img src="screenshots/skin-mono.png" width="300" alt="Mono skin"><br>Mono |
+| <img src="screenshots/skin-neon.png" width="300" alt="Neon skin"><br>Neon | <img src="screenshots/skin-lava.png" width="300" alt="Lava skin"><br>Lava |
+| <img src="screenshots/skin-candy.png" width="300" alt="Candy skin"><br>Candy | <img src="screenshots/skin-ice.png" width="300" alt="Ice skin"><br>Ice |
+| <img src="screenshots/skin-galaxy.png" width="300" alt="Galaxy skin"><br>Galaxy | |
 
 ## How it counts
 
@@ -99,7 +115,8 @@ with their share. It goes through every domain and a total, then returns to the 
   Everything else is a human. It's a heuristic, and a good one, not a guarantee.
 - **What's queried.** Each refresh asks Anosys for exactly one clock-aligned window, such as 10:05 to 10:10. When
   the app starts it reads today from midnight in one go, then adds each window as it closes, so the day's totals
-  cost almost nothing to keep up to date.
+  cost almost nothing to keep up to date. One more query, after the first refresh, reads yesterday and today by hour
+  for the chart and the comparison.
 - **Domains** are the root domain of the page each hit came from, so `docs.example.com` and `example.com` count
   together.
 
@@ -146,6 +163,8 @@ A few things about the bar that took a while to learn:
 - The bar's HTTP client gives up after a few seconds of silence. Uncached Anosys queries can take longer, so the
   app retries; Anosys caches the finished result for ten minutes, so the retry is fast.
 - Drawing the same elements again restarts any scrolling text. The app only sends what changed.
+- The bar shows its own "Loading..." whenever an app has nothing on a display. Between screens, delete elements by
+  id and keep a background up.
 - Elements stay on screen until they're replaced. Screens that follow each other quickly reuse the same element
   ids, so they swap without a blank frame.
 - A setting with `max_length` over 255 makes the whole settings page invalid.

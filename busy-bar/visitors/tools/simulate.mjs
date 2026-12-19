@@ -38,7 +38,7 @@ async function fakeFetch(url, opts = {}) {
   if (path.startsWith("apps/settings")) {
     body = JSON.stringify({ version: 2, values: {
       api_key: process.env.API_KEY ?? apiKey, pixel_key: pixelKey, create_pixel: process.env.CREATE ?? "",
-      show_code: process.env.SHOW_CODE === "1", skin: process.env.SKIN || "anosys", layout: process.env.LAYOUT || "auto", interval_min: minutes, show_bots: true,
+      show_code: process.env.SHOW_CODE === "1", skin: process.env.SKIN || "forest", layout: process.env.LAYOUT || "auto", interval_min: minutes, show_bots: true,
       beep: false, demo: process.env.DEMO === "1", exclude_ips: process.env.EXCLUDE ?? localEnv.EXCLUDE_IPS ?? "" } });
   } else if (path === "display/draw" && opts.method === "POST") {
     const req = JSON.parse(opts.body);

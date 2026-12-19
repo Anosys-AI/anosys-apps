@@ -7,7 +7,9 @@ nothing here is a copy of either. Over Wi-Fi the bar's HTTP API password is read
 ~/.config/anosys-apps/busy-bar/bar-token. Output is twice the web page's resolution (about 1540 x 500).
 """
 import base64
+import gzip
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -18,7 +20,6 @@ import zlib
 BAR = sys.argv[1] if len(sys.argv) > 1 else "10.0.4.20"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "device.png"
 TOKEN_FILE = os.path.expanduser("~/.config/anosys-apps/busy-bar/bar-token")
-DEVICE_PATH = "/_nuxt/busybar-device-ec4a390.png"  # the picture the bar's web page draws the screen into
 
 # Where the 72x16 LED matrix sits in the device picture (in the picture's own pixels, 768 x 248), measured from the
 # web page's layout: the screen canvas is 360 x 80 CSS px at (12, 30.66) inside the 385 x 124.32 picture.
@@ -32,7 +33,17 @@ def get(path):
     req = urllib.request.Request(f"http://{BAR}{path}")
     if BAR != "10.0.4.20" and os.path.exists(TOKEN_FILE):
         req.add_header("X-API-Token", open(TOKEN_FILE).read().strip())
-    return urllib.request.urlopen(req, timeout=10).read()
+    req.add_header("Accept-Encoding", "gzip")
+    data = urllib.request.urlopen(req, timeout=10).read()
+    return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+
+
+def device_path():
+    """The picture the bar's web page draws the screen into. Its name carries the page's build, which each firmware changes."""
+    build = re.search(rb"/_nuxt/entry-([0-9a-f]+)\.js", get("/"))
+    if not build:
+        sys.exit("can't find the device picture on the bar's web page")
+    return f"/_nuxt/busybar-device-{build.group(1).decode()}.png"
 
 
 def read_png(path):
@@ -84,7 +95,7 @@ def write_png(path, w, h, rows):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         src, big = os.path.join(tmp, "device.png"), os.path.join(tmp, "device-big.png")
-        open(src, "wb").write(get(DEVICE_PATH))
+        open(src, "wb").write(get(device_path()))
         subprocess.run(["sips", "-z", str(248 * SCALE), str(768 * SCALE), src, "--out", big],
                        check=True, capture_output=True)
         w, h, rows = read_png(big)

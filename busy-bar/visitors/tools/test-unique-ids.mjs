@@ -52,7 +52,7 @@ async function run(label, values, mcpDelayMs) {
 }
 
 const base = { api_key: "test", pixel_key: "0/a/test", skin: "anosys", layout: "auto", interval_min: 5, show_bots: true,
-  beep: false, demo: false, exclude_ips: "", xray_key: "" };
+  beep: false, demo: false, exclude_ips: "" };
 const ok = [
   await run("loading screen (slow Anosys)", base, 60000),
   await run("setup screen (no key)", { ...base, api_key: "" }, 0),
