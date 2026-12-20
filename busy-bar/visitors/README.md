@@ -5,7 +5,7 @@ works: add one tracking tag from the free [Anosys](https://anosys.ai) analytics 
 [BUSY Bar](https://busy.app) shows humans and bots so far today, where each new visitor is and which page they
 opened, the last 100 visits, and a breakdown per domain.
 
-<p align="center"><img src="screenshots/live-total.png" width="600" alt="Today: 244 humans, 212 bots, 456 visits, ahead of yesterday; the time on the right"></p>
+<p align="center"><img src="screenshots/live-clock.png" width="600" alt="246 humans and 214 bots today on the left, the time in big digits"></p>
 
 It runs on the bar itself. Once it's set up, your computer can be off.
 
@@ -29,11 +29,15 @@ Want to look around first? Turn on **Demo mode** and the app runs on sample data
 
 ## What you see
 
-**Live.** The figure and the robot head are today's humans and bots, counted since midnight. In the middle is
-today's total, on the right the time. On a quiet site the time gets the big digits instead (see *Layout*). While
-the bar is checking Anosys, the colon blinks.
+**Live.** The figure and the robot head are today's humans and bots, counted since midnight. Next to them is the
+time. While the bar is checking Anosys, the colon blinks.
 
-<p align="center"><img src="screenshots/live-clock.png" width="600" alt="Clock-first layout: humans and bots on the left, the time in big digits"></p>
+Once today passes 100 visits, the day's total takes the big digits and the time moves to the right, with the hour
+above the minutes. The *Layout* setting keeps one of the two all day, as in the first picture.
+
+<p align="center"><img src="screenshots/live-total.png" width="600" alt="Today: 244 humans, 212 bots, 456 visits, ahead of yesterday; the time on the right"></p>
+
+<p align="center"><em>From left to right: 244 humans and 212 bots, 456 visits in total, ahead of yesterday, and the time, 14:43.</em></p>
 
 **New visitors.** When a refresh finds visitors, each one gets a moment on screen: a coloured bar (green for a
 person, orange for a bot), then their country's flag, their city and the page they opened. The bar beeps once, unless you turn that off.

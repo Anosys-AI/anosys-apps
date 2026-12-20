@@ -11,7 +11,7 @@ the same way.
 | [Website Visitors Tracker](busy-bar/visitors) | [BUSY Bar](https://busy.app) | Live visitors to your own website (any site with the Anosys tracker): humans and bots today, where each visitor came from and which page they opened, the last 100 visits, and a per-domain breakdown. |
 
 <p align="center">
-  <img src="busy-bar/visitors/screenshots/live-total.png" width="540" alt="Website Visitors Tracker on a BUSY Bar: 244 humans, 212 bots, 456 visits today">
+  <img src="busy-bar/visitors/screenshots/live-clock.png" width="540" alt="Website Visitors Tracker on a BUSY Bar: 246 humans and 214 bots today, with the time in big digits">
 </p>
 
 More devices are on the way. If you'd like to see Anosys on something specific, open an issue.
